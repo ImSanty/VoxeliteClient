@@ -247,10 +247,10 @@ class LaunchTest {
     }
 
     @Test
-    void fallbackZuluDescargaRuntimeRelayendoProgress(@TempDir Path root) throws Exception {
+    void fallbackAdoptiumDescargaRuntimeRelayendoProgress(@TempDir Path root) throws Exception {
         // L5 verify del plan: sin java.path, options.java.version fuerza el
-        // fallback Zulu (JavaResolver.getJavaOther); el download del zip debe
-        // relayear progress al listener real (original: Minecraft-Java.js
+        // fallback Adoptium (JavaResolver.getJavaOther); el download del zip
+        // debe relayear progress al listener real (original: Minecraft-Java.js
         // :198-200 → Launch.js:137-139). Antes el Downloader del JavaResolver
         // tenía listener no-op → 0 eventos de su descarga (~200 MB sin feedback).
         byte[] zip;
@@ -272,20 +272,21 @@ class LaunchTest {
         o.java = new LaunchOptions.JavaOptions(null, "17", "jre"); // path null → JavaResolver
         o.loader = new LaunchOptions.LoaderConfig("loader", null, "latest", false);
 
-        VersionResolver.Getter zuluGetter = url -> {
-            if (url.contains("api.azul.com")) {
-                return "[{\"name\":\"zulu.zip\",\"download_url\":\"" + base + "/zulu.zip\"}]";
+        VersionResolver.Getter adoptiumGetter = url -> {
+            if (url.contains("api.adoptium.net")) {
+                return "[{\"binary\":{\"package\":{\"name\":\"zulu.zip\",\"link\":\""
+                    + base + "/zulu.zip\",\"checksum\":\"x\"}}}]";
             }
             return getter().get(url);
         };
 
         Recorder rec = new Recorder();
-        new Launch(zuluGetter, rec).launch(o);
+        new Launch(adoptiumGetter, rec).launch(o);
 
-        // el progress del zip Zulu (size == content-length del zip) llega al
-        // listener; el downloader principal solo emite size == totsize (1014)
+        // el progress del zip Adoptium (size == content-length del zip) llega
+        // al listener; el downloader principal solo emite size == totsize (1014)
         assertTrue(rec.progress.stream().anyMatch(a -> a[1] == zip.length),
-            "el progress del zip Zulu llega al listener (relay L5)");
+            "el progress del zip Adoptium llega al listener (relay L5)");
         // el exe del runtime fake no existe → el spawn falla con error (sin close)
         assertEquals(1, rec.errors.size(), rec.errors.toString());
         assertNotNull(rec.errors.get(0), "el mensaje de error nunca es null");

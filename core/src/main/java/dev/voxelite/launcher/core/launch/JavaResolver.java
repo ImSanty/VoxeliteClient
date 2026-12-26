@@ -1,5 +1,6 @@
 package dev.voxelite.launcher.core.launch;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -9,6 +10,7 @@ import java.util.Map;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.google.gson.annotations.SerializedName;
 import com.google.gson.reflect.TypeToken;
 
 import dev.voxelite.launcher.core.launch.MinecraftModels.DownloadFile;
@@ -53,7 +55,12 @@ public final class JavaResolver {
 
     private record RawDownload(String url, String sha1, long size) {}
 
-    private record ZuluPackage(String name, String download_url) {}
+    /** Respuesta de Adoptium: `[{ binary: { package: { name, link, checksum } } }]`. */
+    private record AdoptiumAsset(Binary binary) {}
+
+    private record Binary(@SerializedName("package") PackageInfo packageInfo) {}
+
+    private record PackageInfo(String name, String link, String checksum) {}
 
     /** `getJavaFiles(jsonversion)`. */
     public JavaFiles getJavaFiles(VersionJson jsonversion) throws Exception {
@@ -133,7 +140,15 @@ public final class JavaResolver {
             false, null);
     }
 
-    /** `getJavaOther(jsonversion, versionDownload)`: fallback Celestia/Zulu. */
+    /**
+     * `getJavaOther(jsonversion, versionDownload)`: fallback **Adoptium Temurin**
+     * (`api.adoptium.net/v3/assets/latest/<major>/hotspot`). Pedido usuario
+     * 2026-12-26: las versiones forzadas (8/17/21/25) se descargan de Adoptium
+     * — el original comentaba "fallback Adoptium" pero usaba Azul Zulu. El path
+     * primario por componente (Mojang all.json) NO se toca. Carpeta
+     * `runtime/jre-<major>` (igual que el fallback anterior); el exe se busca
+     * tras extraer (los zips de Adoptium no nombran la carpeta como el zip).
+     */
     public JavaFiles getJavaOther(VersionJson jsonversion, String versionDownload) throws Exception {
         String[] pa = getPlatformArch();
         String platform = pa[0];
@@ -145,46 +160,62 @@ public final class JavaResolver {
                 : "8");
         String pathFolder = Path.of(options.path, "runtime/jre-" + majorVersion).toString()
             .replace('\\', '/');
+        boolean windows = platform.equals("windows");
+        String exeName = windows ? "javaw.exe" : "java";
 
-        String query = "java_version=" + majorVersion + "&os=" + platform + "&arch=" + arch
-            + "&archive_type=zip&java_package_type=" + options.java.type();
-        String javaVersionURL = "https://api.azul.com/metadata/v1/zulu/packages/?" + query;
-        String text = getter.get(javaVersionURL);
-        List<ZuluPackage> javaVersions = new Gson().fromJson(text,
-            new TypeToken<List<ZuluPackage>>() {}.getType());
-        if (javaVersions == null || javaVersions.isEmpty()) {
+        // Ya extraído en un launch previo → sin descarga ni API.
+        String existing = findJavaExe(pathFolder, exeName);
+        if (existing != null) {
+            return new JavaFiles(List.of(), existing, false, null);
+        }
+
+        String apiUrl = "https://api.adoptium.net/v3/assets/latest/" + majorVersion + "/hotspot?os="
+            + platform + "&architecture=" + arch + "&image_type=" + options.java.type();
+        String text = getter.get(apiUrl);
+        List<AdoptiumAsset> assets = new Gson().fromJson(text,
+            new TypeToken<List<AdoptiumAsset>>() {}.getType());
+        if (assets == null || assets.isEmpty() || assets.get(0).binary() == null
+            || assets.get(0).binary().packageInfo() == null) {
             return new JavaFiles(List.of(), "", true,
                 "No Java versions found for the specified parameters.");
         }
-        ZuluPackage pkg = javaVersions.get(0);
-        String rootName = pkg.name().replace(".zip", "");
-        String javaExePath = pathFolder + "/" + rootName + "/bin/java";
-        if (platform.equals("macos")) {
-            try {
-                String pathBin = Files.readString(Path.of(pathFolder + "/" + rootName + "/bin"));
-                javaExePath = pathFolder + "/" + rootName + "/" + pathBin + "/java";
-            } catch (Exception e) {
-                // noop, como el catch original
-            }
+        AdoptiumAsset asset = assets.get(0);
+        String zipName = asset.binary().packageInfo().name();
+        String zipUrl = asset.binary().packageInfo().link();
+
+        String zipPath = pathFolder + "/" + zipName;
+        if (!Files.exists(Path.of(zipPath))) {
+            Files.createDirectories(Path.of(pathFolder));
+            downloader.downloadFile(zipUrl, pathFolder, zipName, options.timeout); // L4
         }
-        Path exe = Path.of(javaExePath);
-        if (!Files.exists(exe)) {
-            String zipPath = pathFolder + "/" + pkg.name();
-            if (!Files.exists(Path.of(zipPath))) {
-                Files.createDirectories(Path.of(pathFolder));
-                downloader.downloadFile(pkg.download_url(), pathFolder, pkg.name(), options.timeout); // L4
-            }
-            ZipUtil.extractArchive(zipPath, pathFolder);
-            if (platform.equals("macos")) {
-                try {
-                    String pathBin = Files.readString(Path.of(pathFolder + "/" + rootName + "/bin"));
-                    javaExePath = pathFolder + "/" + rootName + "/" + pathBin + "/java";
-                } catch (Exception e) {
-                    // noop
-                }
-            }
+        ZipUtil.extractArchive(zipPath, pathFolder);
+        String javaExePath = findJavaExe(pathFolder, exeName);
+        if (javaExePath == null) {
+            return new JavaFiles(List.of(), "", true,
+                "El runtime descargado no contiene el ejecutable Java.");
         }
         return new JavaFiles(List.of(), javaExePath, false, null);
+    }
+
+    /** Busca `bin/<exe>` (o `Contents/Home/bin/<exe>` en macOS) bajo `runtime/jre-<major>`. */
+    private static String findJavaExe(String pathFolder, String exeName) {
+        Path root = Path.of(pathFolder);
+        if (!Files.isDirectory(root)) {
+            return null;
+        }
+        try (java.util.stream.Stream<Path> stream = Files.list(root)) {
+            for (Path dir : stream.filter(Files::isDirectory).toList()) {
+                for (String rel : new String[] { "bin/" + exeName, "Contents/Home/bin/" + exeName }) {
+                    Path candidate = dir.resolve(rel);
+                    if (Files.exists(candidate)) {
+                        return candidate.toString().replace('\\', '/');
+                    }
+                }
+            }
+        } catch (IOException e) {
+            // noop
+        }
+        return null;
     }
 
     /** `getPlatformArch()`: Node platform/arch → formato Celestia. */

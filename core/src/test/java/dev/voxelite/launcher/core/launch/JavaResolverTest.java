@@ -13,7 +13,7 @@ import com.google.gson.Gson;
 import dev.voxelite.launcher.core.launch.MinecraftModels.DownloadFile;
 import dev.voxelite.launcher.core.launch.MinecraftModels.VersionJson;
 
-/** T3.6/T3.12: Mojang java-runtime (manifest con `bin/javaw.exe`) y fallback Zulu. */
+/** T3.6/T3.12: Mojang java-runtime (manifest con `bin/javaw.exe`) y fallback Adoptium. */
 class JavaResolverTest {
 
     private static final String ALL_JSON = """
@@ -68,28 +68,28 @@ class JavaResolverTest {
     }
 
     @Test
-    void forcedVersionUsaZuluYSinDescargaSiExiste(@TempDir Path root) throws Exception {
+    void forcedVersionAdoptiumSinDescargaSiExiste(@TempDir Path root) throws Exception {
         LaunchOptions options = new LaunchOptions();
         options.path = fwd(root);
         options.java = new LaunchOptions.JavaOptions(null, "17", "jre");
 
-        String rootName = "zulu17.44";
-        Files.createDirectories(root.resolve("runtime/jre-17/" + rootName + "/bin"));
-        Files.write(root.resolve("runtime/jre-17/" + rootName + "/bin/java"), "exe".getBytes());
+        // runtime ya extraído (carpeta típica de Adoptium) → sin API ni descarga
+        String top = "jdk-17.0.21+6-jre";
+        Files.createDirectories(root.resolve("runtime/jre-17/" + top + "/bin"));
+        Files.write(root.resolve("runtime/jre-17/" + top + "/bin/javaw.exe"), "exe".getBytes());
 
         JavaResolver resolver = new JavaResolver(options, url -> {
-            assertTrue(url.contains("api.azul.com"));
-            return "[{\"name\":\"zulu17.44.zip\",\"download_url\":\"http://dl\"}]";
+            throw new AssertionError("no debe consultar la API si el runtime ya existe");
         }, new Downloader());
 
         JavaResolver.JavaFiles result = resolver.getJavaFiles(new Gson().fromJson(VERSION_JSON, VersionJson.class));
         assertTrue(result.files().isEmpty());
-        assertEquals(fwd(root) + "/runtime/jre-17/zulu17.44/bin/java", result.path());
+        assertEquals(fwd(root) + "/runtime/jre-17/" + top + "/bin/javaw.exe", result.path());
         assertFalse(result.error());
     }
 
     @Test
-    void zuluVacioConMensajeLiteral() throws Exception {
+    void adoptiumVacioConMensajeLiteral() throws Exception {
         LaunchOptions options = new LaunchOptions();
         options.path = "C:/mc";
         options.java = new LaunchOptions.JavaOptions(null, "17", "jre");
