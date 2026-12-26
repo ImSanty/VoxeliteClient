@@ -41,6 +41,10 @@ public final class FileLog {
     public static void enable() {
         if (REGISTERED.compareAndSet(false, true)) {
             Logger.addSink((level, name, ansi, message) -> append(level, name, message));
+            // Banner de sesión: garantiza que `launcher-<fecha>.log` exista
+            // desde el arranque aunque el Logger backend no emita nada (pedido
+            // usuario 2026-12-26: el archivo faltaba cuando no había mensajes).
+            appendCategory("launcher", "INFO", "launcher", "Log del launcher habilitado");
         }
     }
 

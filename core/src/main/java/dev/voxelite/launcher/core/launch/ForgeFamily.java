@@ -420,6 +420,19 @@ abstract class ForgeFamily {
                         firstError[0] = message;
                     }
                 }
+
+                // Paridad con el canal UI: el port emite download{start,end}
+                // por archivo desde el Downloader (CLAUDE.md); las libs del
+                // loader también deben aparecer en la consola/log.
+                @Override
+                public void start(DownloadFile file) {
+                    listener.download("start", file);
+                }
+
+                @Override
+                public void end(DownloadFile file) {
+                    listener.download("end", file);
+                }
             });
             downloader.downloadFileMultiple(downloadList, totalSize, ctx.downloadFileMultiple(), 10_000);
             if (firstError[0] != null) {

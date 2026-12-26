@@ -300,6 +300,11 @@ public final class Launch {
             // throw → reject → install aborta.
             Loader loader = new Loader(options, getter, new Downloader(), new LoaderListener() {
                 @Override
+                public void download(String status, DownloadFile file) {
+                    listener.download(status, file);
+                }
+
+                @Override
                 public void extract(String element) {
                     listener.extract(element);
                 }

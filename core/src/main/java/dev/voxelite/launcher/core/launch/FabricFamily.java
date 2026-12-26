@@ -165,6 +165,17 @@ abstract class FabricFamily {
                         firstError[0] = message;
                     }
                 }
+
+                // Paridad con el canal UI: download{start,end} por archivo.
+                @Override
+                public void start(DownloadFile file) {
+                    listener.download("start", file);
+                }
+
+                @Override
+                public void end(DownloadFile file) {
+                    listener.download("end", file);
+                }
             });
             downloader.downloadFileMultiple(downloadQueue, totalSize, ctx.downloadFileMultiple(), 10_000);
             if (firstError[0] != null) {
