@@ -1531,14 +1531,10 @@ public final class HomePanel implements Panel {
         boolean local = selected != null && selected.isLocal();
         playButton.setDisable(selected == null);
 
-        playSelectedCard.getStyleClass().remove("active");
-        if (selected != null) {
-            playSelectedCard.getStyleClass().add("active");
-        }
         playSelectedName.setText(selected != null ? selected.name() : "Sin instancia");
-        playSelectedBadge.getStyleClass().removeAll("local", "server");
+        playSelectedBadge.getStyleClass().removeAll("local", "server", "instance");
         if (selected != null) {
-            playSelectedBadge.getStyleClass().add(local ? "local" : "server");
+            playSelectedBadge.getStyleClass().add("instance");
             playSelectedBadge.setText(local ? "CUSTOM" : "INSTANCIAS");
             playSelectedIcon.setImage(selectedIcon(selected));
         } else {
