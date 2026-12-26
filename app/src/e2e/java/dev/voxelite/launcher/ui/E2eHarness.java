@@ -74,6 +74,8 @@ public final class E2eHarness {
                 e2eEditShot();
             } else if ("aboutshot".equals(mode)) {
                 e2eAboutShot();
+            } else if ("statusrace".equals(mode)) {
+                e2eStatusRace();
             } else if ("importshot".equals(mode)) {
                 e2eImportShot();
             } else if ("importlogshot".equals(mode)) {
@@ -93,6 +95,41 @@ public final class E2eHarness {
             ctx.launcherLog.error("E2E: " + t);
             ctx.runLater(() -> System.exit(1));
         }
+    }
+
+    /** statusrace (2026-12-26, bug usuario): offline ~8s → switch a online;
+     *  muestrea las clases del status cada 1s para identificar la fuga del
+     *  esquema offline sobre un server online. */
+    private void e2eStatusRace() throws Exception {
+        if (!waitFor(() -> ui(() -> panelVisible("home")), 60000)) {
+            e2eMarker("FAIL home-visible");
+            return;
+        }
+        com.google.gson.JsonObject dead = new com.google.gson.JsonObject();
+        dead.addProperty("ip", "127.0.0.1");
+        dead.addProperty("port", 1);
+        dead.addProperty("nameServer", "DeadProbe");
+        ui(() -> {
+            shell.setStatusTarget("DeadProbe");
+            shell.setStatus(dead, null);
+        });
+        Thread.sleep(8000);
+        com.google.gson.JsonObject live = new com.google.gson.JsonObject();
+        live.addProperty("ip", "mc.hypixel.net");
+        live.addProperty("port", 25565);
+        live.addProperty("nameServer", "Hypixel");
+        ui(() -> {
+            shell.setStatusTarget("Hypixel");
+            shell.setStatus(live, null);
+        });
+        for (int i = 0; i < 12; i++) {
+            Thread.sleep(1000);
+            e2eMarker("race t=" + i
+                + " text=" + ui(() -> shell.homePanel.statusTextLabel().getText())
+                + " tcls=" + ui(() -> shell.homePanel.statusTextLabel().getStyleClass())
+                + " pcls=" + ui(() -> shell.homePanel.statusPlayerBox().getStyleClass()));
+        }
+        e2eMarker("statusrace-done");
     }
 
     /** aboutshot (2026-12-26, pedido usuario): captura de "Acerca de esta

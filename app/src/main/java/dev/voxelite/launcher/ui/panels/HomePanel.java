@@ -1543,6 +1543,15 @@ public final class HomePanel implements Panel {
         }
     }
 
+    /** Accessores para la sonda del harness (status race 2026-12-26). */
+    public Label statusTextLabel() {
+        return serverStatusText;
+    }
+
+    public Region statusPlayerBox() {
+        return statusPlayerContainer;
+    }
+
     /** Icono de la instancia seleccionada para el play panel (56px; default si no hay). */
     private static javafx.scene.image.Image selectedIcon(InstanceEntry instance) {
         LocalInstance local = instance.local();

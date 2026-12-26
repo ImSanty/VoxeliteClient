@@ -373,20 +373,16 @@ final class StatusPoller {
             return;
         }
         if (serverStatusText != null) {
-            serverStatusText.getStyleClass().remove("offline");
-            if (!serverStatusText.getStyleClass().contains("neutral")) {
-                serverStatusText.getStyleClass().add("neutral");
-            }
+            removeAllClass(serverStatusText, "offline");
+            addClassOnce(serverStatusText, "neutral");
             serverStatusText.setText("—");
         }
         if (playerCountLabel != null) {
             playerCountLabel.setText("—");
         }
         if (statusPlayerContainer != null) {
-            statusPlayerContainer.getStyleClass().remove("offline");
-            if (!statusPlayerContainer.getStyleClass().contains("neutral")) {
-                statusPlayerContainer.getStyleClass().add("neutral");
-            }
+            removeAllClass(statusPlayerContainer, "offline");
+            addClassOnce(statusPlayerContainer, "neutral");
         }
         s.neutralApplied = true;
         applyServerIcon(s, null);
@@ -406,15 +402,15 @@ final class StatusPoller {
         if (serverStatusText != null) {
             // .server-status-text del original: text-transform uppercase
             serverStatusText.setText(("Online - " + snapshot.ping() + " ms").toUpperCase());
-            serverStatusText.getStyleClass().remove("offline");
-            serverStatusText.getStyleClass().remove("neutral");
+            removeAllClass(serverStatusText, "offline");
+            removeAllClass(serverStatusText, "neutral");
         }
         if (playerCountLabel != null) {
             playerCountLabel.setText(String.valueOf(snapshot.players()));
         }
         if (statusPlayerContainer != null) {
-            statusPlayerContainer.getStyleClass().remove("offline");
-            statusPlayerContainer.getStyleClass().remove("neutral");
+            removeAllClass(statusPlayerContainer, "offline");
+            removeAllClass(statusPlayerContainer, "neutral");
         }
         applyServerIcon(s, snapshot.icon() != null ? snapshot.icon() : s.resolvedExternalIcon);
     }
@@ -428,8 +424,8 @@ final class StatusPoller {
             applyNeutral(s);
         }
         if (serverStatusText != null) {
-            serverStatusText.getStyleClass().remove("neutral");
-            serverStatusText.getStyleClass().add("offline");
+            removeAllClass(serverStatusText, "neutral");
+            addClassOnce(serverStatusText, "offline");
             /* "Offline - 0 ms" (el original usaba "Server - 0 ms", inconsistente
                con "Online - X ms"; feedback 2026-12-25: se unifica el par). */
             serverStatusText.setText("Offline - 0 ms".toUpperCase());
@@ -438,10 +434,27 @@ final class StatusPoller {
             playerCountLabel.setText("0");
         }
         if (statusPlayerContainer != null) {
-            statusPlayerContainer.getStyleClass().remove("neutral");
-            statusPlayerContainer.getStyleClass().add("offline");
+            removeAllClass(statusPlayerContainer, "neutral");
+            addClassOnce(statusPlayerContainer, "offline");
         }
         applyServerIcon(s, null);
+    }
+
+    /** styleClass es una LISTA (acepta duplicados y `remove(name)` borra solo
+        la primera ocurrencia): N ciclos offline acumulaban N "offline" y el
+        esquema rojo sobrevivía al switch hacia una instancia online (bug
+        usuario 2026-12-26: más tiempo en la instancia offline, más duración
+        del esquema fantasma). El esquema se aplica drain-all + add-once. */
+    private static void removeAllClass(javafx.scene.Node node, String name) {
+        while (node.getStyleClass().remove(name)) {
+            /* drena todas las ocurrencias */
+        }
+    }
+
+    private static void addClassOnce(javafx.scene.Node node, String name) {
+        if (!node.getStyleClass().contains(name)) {
+            node.getStyleClass().add(name);
+        }
     }
 
     private void applyServerIcon(StatusSession s, String src) {
