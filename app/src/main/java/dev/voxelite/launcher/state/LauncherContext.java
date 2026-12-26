@@ -81,8 +81,10 @@ public final class LauncherContext {
         // (addSink) para que el terminal de desarrollo siga viendo los logs.
         // La fuente es el nombre del Logger ("Voxelite Launcher", "Discord IPC",
         // "Minecraft") y el nivel se mapea a los checkboxes de la consola.
+        // logBackend (no log): el archivo del backend ya lo escribe el sink
+        // de FileLog del Logger — pasar por persist duplicaría las líneas.
         Logger.addSink((level, name, ansi, message) ->
-            consoleUi.log(message, consoleLevel(level), name));
+            consoleUi.logBackend(message, consoleLevel(level), name));
 
         // PLAN-PRESENCE F2: cliente de presencia entre clientes (push/poll
         // contra el backend). Los timers NO arrancan acá — los arranca

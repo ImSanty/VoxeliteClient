@@ -111,7 +111,7 @@ public final class E2eHarness {
                 java.util.Map.of("instance", "Modpack", "version", "1.20.1", "account", "ImSanty"));
             ctx.consoleUi.log("Juego cerrado correctamente", "status", "launcher");
             ctx.consoleUi.log("Descargados 12 de 12 archivos (14.2 MB)", "info", "download");
-            ctx.consoleUi.log("[Client thread] INFO: Finished loading 156 recipes", "stdout", "minecraft");
+            ctx.consoleUi.log("[Client thread] INFO: Finished loading 156 recipes", "stdout", "game");
             ctx.consoleUi.log("Texture atlas took 812 ms", "warn", "minecraft");
             ctx.consoleUi.log("Failed to verify jar (checksum mismatch)", "error", "launcher");
             ctx.consoleUi.log("Frame escrito al pipe en 0 ms", "info", "discord");

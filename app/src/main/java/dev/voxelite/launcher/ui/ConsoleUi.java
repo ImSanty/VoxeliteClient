@@ -5,8 +5,11 @@ import java.time.LocalDateTime;
 import java.time.ZoneId;
 import java.util.ArrayDeque;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
+
+import dev.voxelite.launcher.core.log.FileLog;
 
 /**
  * Buffer de consola compartido (T4.9, T4.7): la UI (`ConsoleWindow`) se
@@ -55,17 +58,46 @@ public final class ConsoleUi {
         if (message == null || message.isEmpty()) {
             return;
         }
+        addEntry(message, level, source);
+        persist(level, source, message);
+        fireLogHook();
+    }
+
+    /** Eventos del backend Logger: solo buffer — el archivo ya lo escribe el
+     *  sink de FileLog del Logger (pasarlo por aquí duplicaría las líneas). */
+    public void logBackend(String message, String level, String source) {
+        if (message == null || message.isEmpty()) {
+            return;
+        }
+        addEntry(message, level, source);
+        fireLogHook();
+    }
+
+    private void addEntry(String message, String level, String source) {
         synchronized (entries) {
             entries.addLast(new LogEntry(++seqCounter, System.currentTimeMillis(), level, source, message));
             while (entries.size() > MAX_ENTRIES) {
                 entries.pollFirst(); // T2.1: trim O(1) del head
             }
         }
+    }
+
+    private void fireLogHook() {
         // C6: snapshot local — clearHooks() entre las dos lecturas daba NPE.
         Runnable hook = logHook;
         if (hook != null) {
             hook.run();
         }
+    }
+
+    /** Logs de lanzamiento a disco (2026-12-26, pedido usuario): stdout del
+     *  juego → `game-<fecha>.log`; resto del pipeline (args, descargas,
+     *  extract, patch, fases, errores) → `launch-<fecha>.log`. El backend va
+     *  a `launcher-<fecha>.log` vía el sink de FileLog del Logger. */
+    private void persist(String level, String source, String message) {
+        String category = "game".equals(source) ? "game" : "launch";
+        FileLog.appendCategory(category, level == null ? "INFO" : level.toUpperCase(Locale.ROOT),
+            source, message);
     }
 
     public void state(String phase, String label, Map<String, String> metaPatch) {
