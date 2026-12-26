@@ -280,7 +280,10 @@ public final class ConsoleWindow {
         btn.setGraphic(content);
         btn.getStyleClass().addAll("console-lvl", key);
         levelOn.put(key, true);
-        updateChip(key);
+        /* Tinte activo por defecto: updateChip es no-op en el build (el map
+           levelChips aún no contiene la key → return temprano); el "on" va
+           directo a la lista de clases. */
+        btn.getStyleClass().add("on");
         btn.setOnAction(e -> {
             levelOn.put(key, !levelOn.get(key));
             updateChip(key);
