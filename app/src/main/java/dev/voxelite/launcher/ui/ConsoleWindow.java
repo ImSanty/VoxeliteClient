@@ -276,6 +276,7 @@ public final class ConsoleWindow {
         count.getStyleClass().add("console-lvl-count");
         levelCountLabels.put(key, count);
         HBox content = new HBox(6, dot, name, count);
+        content.setAlignment(Pos.CENTER_LEFT); /* el dot 6px quedaba arriba (default TOP_LEFT) */
         Button btn = new Button();
         btn.setGraphic(content);
         btn.getStyleClass().addAll("console-lvl", key);
