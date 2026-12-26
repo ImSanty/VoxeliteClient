@@ -15,23 +15,58 @@ public final class ImageUtil {
     private ImageUtil() {
     }
 
+    /* Cache de data URIs (heads/skins/iconos server): el base64 se decodificaba
+       en CADA repaint del presence board y de cada applyServerIcon → cache por
+       URI (la key es la propia cadena base64; son pocas y estables por uuid).
+       Image es inmutable tras el load y seguro de compartir entre ImageViews. */
+    private static final java.util.Map<String, Image> dataUris =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
     public static Image fromDataUri(String uri) {
         int comma = uri.indexOf(',');
         if (uri == null || comma < 0) {
             return defaultHead();
         }
+        Image cached = dataUris.get(uri);
+        if (cached != null) {
+            return cached;
+        }
         byte[] bytes = Base64.getDecoder().decode(uri.substring(comma + 1));
-        return new Image(new ByteArrayInputStream(bytes), 40, 40, true, true);
+        Image image = new Image(new ByteArrayInputStream(bytes), 40, 40, true, true);
+        dataUris.put(uri, image);
+        return image;
     }
 
     public static Image resource(String path) {
         return new Image(ImageUtil.class.getResource(path).toExternalForm());
     }
 
+    /* Cache de imágenes de disco (icons de instancias): se re-leían y re-decodeaban
+       en cada renderInstanceView (que corre en CADA selección) → cache por ruta +
+       mtime (el stat es barato; el decode es lo caro). Si el icono cambia (mtime
+       nuevo), se re-carga. */
+    private static final java.util.Map<String, Image> files =
+        new java.util.concurrent.ConcurrentHashMap<>();
+
     /** Image desde una ruta de disco: "C:/..." no es URL valida para JavaFX
-     *  (unknown protocol c) → se carga via el URI file:// del Path. */
+     *  (unknown protocol c) → se carga via el URI file:// del Path. Cacheada. */
     public static Image file(String path) {
-        return new Image(java.nio.file.Path.of(path).toUri().toString());
+        java.nio.file.Path p = java.nio.file.Path.of(path);
+        long mtime;
+        try {
+            mtime = java.nio.file.Files.getLastModifiedTime(p).toMillis();
+        } catch (Exception e) {
+            // sin stat (no existe?): load directo → Image en error, fallback del caller
+            return new Image(p.toUri().toString());
+        }
+        String key = path + ":" + mtime;
+        Image cached = files.get(key);
+        if (cached != null) {
+            return cached;
+        }
+        Image image = new Image(p.toUri().toString());
+        files.put(key, image);
+        return image;
     }
 
     // rework v4: iconos SVG (lucide, ISC) rasterizados a PNG en resources/icons;

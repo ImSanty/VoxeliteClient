@@ -130,6 +130,20 @@ public final class Motion {
         s.play();
     }
 
+    /** Suelta las transiciones/hovers de un subárbol que se va a descartar
+     *  (rebuild de tiles/filas): los maps están keyed por node → sin esto, cada
+     *  rebuild dejaba entradas muertas de los nodos reemplazados. Solo hilo FX. */
+    public static void release(Node root) {
+        if (root instanceof Parent parent) {
+            for (Node child : parent.getChildrenUnmodifiable()) {
+                release(child);
+            }
+        }
+        TRANSLATES.remove(root);
+        SCALES.remove(root);
+        HOVER.remove(root);
+    }
+
     /** {@code logReveal} de console.css: fade-in + subida 4px en 220ms ease
         (motion reducido 2026-12-25, era 6px). */
     public static void reveal(Node n) {

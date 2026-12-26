@@ -127,6 +127,8 @@ public final class HomePanel implements Panel {
     private Button settingsBtn;
 
     private VBox instancesList;
+    /** Scroll del grid: se conserva la posición entre rebuilds. */
+    private ScrollPane instanceScroll;
     private Button newInstanceButton;
     private Button importFileButton;
     // --- Fase 1 (PLAN-UI): ticker de novedades + selección ---
@@ -151,6 +153,9 @@ public final class HomePanel implements Panel {
     private ScrollPane dlScroll;
     private volatile boolean launchActive;
     private volatile boolean gameRunning;
+    /** Dirty del log del flyout: el rebuild de filas (hasta 80) solo corre si
+        el log cambió — durante un download se refrescaba cada 100 ms idéntico. */
+    private volatile boolean dlLogDirty;
     private volatile String runningInstance;
     private volatile Launch currentLaunch;
     /* popups en ventana propia (2026-12-23): lazy porque build() corre antes
@@ -172,7 +177,10 @@ public final class HomePanel implements Panel {
     /** coords del ultimo context menu (el re-show del arm las reutiliza). */
     private volatile double menuX;
     private volatile double menuY;
+    /** Tiles de instancia por nombre (todas, server+custom) y su círculo de
+        selección: la selección se aplica en sitio (swap de clases) sin rebuild. */
     private final Map<String, Region> tileByName = new HashMap<>();
+    private final Map<String, Circle> selByName = new HashMap<>();
     private final Map<String, ArmableMenu> menuByName = new HashMap<>();
     private final Map<String, MenuItem> deleteItemByName = new HashMap<>();
     /** Pack preparado esperando que la UI complete version/loader (4.3). */
@@ -219,6 +227,7 @@ public final class HomePanel implements Panel {
 
     /** Upsert de fila del log de importacion (mismo criterio que el de launch). */
     private void importRow(String label, String state) {
+        dlLogDirty = true;
         synchronized (importLog) {
             for (int i = 0; i < importLog.size(); i++) {
                 if (importLog.get(i).label().equals(label)) {
@@ -280,6 +289,7 @@ public final class HomePanel implements Panel {
 
     /** Registra/actualiza la fila del log de descargas (start → Descargando, end → Listo). */
     private void trackDownloadRow(String label, String state) {
+        dlLogDirty = true;
         synchronized (dlLog) {
             for (int i = 0; i < dlLog.size(); i++) {
                 if (dlLog.get(i).label().equals(label)) {
@@ -591,7 +601,7 @@ public final class HomePanel implements Panel {
         instancesList = new VBox(10);
         instancesList.getStyleClass().add("instances-List");
         instancesList.setMaxWidth(Double.MAX_VALUE);
-        ScrollPane instanceScroll = new ScrollPane(instancesList);
+        instanceScroll = new ScrollPane(instancesList);
         instanceScroll.setFitToWidth(true);
         instanceScroll.getStyleClass().add("content-scroll");
         VBox instanceArea = new VBox(instanceScroll);
@@ -866,6 +876,23 @@ public final class HomePanel implements Panel {
             if (e.getCode() == KeyCode.F5) {
                 renderInstanceView();
                 e.consume();
+            } else if (e.getCode() == KeyCode.LEFT || e.getCode() == KeyCode.RIGHT
+                || e.getCode() == KeyCode.UP || e.getCode() == KeyCode.DOWN) {
+                /* Navegación por teclado (2026-12-26): las flechas mueven la
+                   selección sobre el orden del grid (servidor → custom). El
+                   consume evita el focus-traversal del button enfocado. */
+                moveSelection(e.getCode());
+                e.consume();
+            } else if (e.getCode() == KeyCode.ENTER && currentSelected != null) {
+                /* Enter = launch con el mismo gate del CTA (stop si corre,
+                   ignore en verify/download). Un playButton focusado consume su
+                   propio Enter → no hay doble launch. */
+                if (gameRunning) {
+                    stopGame();
+                } else if (!launchActive) {
+                    startGame();
+                }
+                e.consume();
             } else if (e.getCode() == KeyCode.DELETE && currentSelected != null) {
                 /* mismo dos-clicks del item del menu: el primer DELETE arma y
                    re-muestra el menu de la tile con "Confirmar eliminación". */
@@ -950,6 +977,7 @@ public final class HomePanel implements Panel {
         if (!news.isEmpty()) {
             pulseNewsDot();
         }
+        Motion.release(newsList);
         newsList.getChildren().clear();
         if (newsCount != null) {
             newsCount.setText(String.valueOf(news.size()));
@@ -1240,6 +1268,10 @@ public final class HomePanel implements Panel {
 
                 ctx.runLater(() -> {
                     currentSelected = instanceSelect;
+                    /* Scroll preservado entre rebuilds (F5/create/delete/estado
+                       del juego): antes cada rebuild salteaba a arriba. */
+                    double scrollV = instanceScroll.getVvalue();
+                    Motion.release(instancesList);
                     instancesList.getChildren().clear();
                     // Fase 2.1/2.2: tiles agrupados por seccion colapsable
                     // (Instancias/Custom). La whitelist solo filtra las del servidor.
@@ -1282,6 +1314,7 @@ public final class HomePanel implements Panel {
                         instancesList.getChildren().add(sectionBox("Custom", localTiles));
                     }
                     updateRail(selectedEntry);
+                    instanceScroll.setVvalue(scrollV);
                 });
             } catch (Exception e) {
                 ctx.launcherLog.error("renderInstanceView: " + e.getMessage());
@@ -1401,6 +1434,12 @@ public final class HomePanel implements Panel {
         tile.setUserData(instance.name());
         if (selectedTile) {
             tile.getStyleClass().add("active");
+        }
+        /* Registro para la selección en sitio (todas las tiles, server+custom):
+           tileByName ya lo usaba el DELETE/arm; selByName lleva el círculo. */
+        if (instance.name() != null) {
+            tileByName.put(instance.name(), tile);
+            selByName.put(instance.name(), sel);
         }
 
         tile.setOnMouseClicked(e -> {
@@ -1871,6 +1910,7 @@ public final class HomePanel implements Panel {
     /** Pinta las filas del presence board (hilo FX): head, nombre, instancia, estado. */
     private void paintPresenceRows(List<PresenceRow> rows, String selfHeadUri, boolean hasName) {
         presenceCount.setText(String.valueOf(rows.size()));
+        Motion.release(presenceRows);
         presenceRows.getChildren().clear();
         ImageView selfHead = null;
         for (PresenceRow row : rows) {
@@ -1945,11 +1985,21 @@ public final class HomePanel implements Panel {
                 JsonObject configClient = ctx.readConfigClient();
                 configClient.addProperty("instance_selct", name);
                 ctx.updateConfigClient(configClient);
+                String previous = currentSelected;
                 currentSelected = name;
-                renderInstanceView();
 
                 List<InstanceEntry> instances = instancesCached();
                 InstanceEntry options = find(instances, name);
+                /* Selección en sitio (2026-12-26): el rebuild completo re-leía
+                   iconos de disco, reseteaba el scroll a arriba y re-engageaba
+                   Motion en cada click — mover active/on de las dos tiles basta.
+                   Si la tile no está en el grid (whitelist?), cae al rebuild. */
+                if (tileByName.containsKey(name)) {
+                    ctx.runLater(() -> applySelection(previous, name, options));
+                } else {
+                    renderInstanceView();
+                }
+
                 if (options != null) {
                     shell.setStatusTarget(options.name());
                     shell.setStatus(AppShell.statusJson(options), null);
@@ -1962,6 +2012,80 @@ public final class HomePanel implements Panel {
                 ctx.runLater(() -> updateStatusVisibility(options));
             } catch (Exception e) {
                 ctx.launcherLog.error("selectInstance: " + e.getMessage());
+            }
+        });
+    }
+
+    /** Selección en sitio (hilo FX): swap de active/on entre tile y círculo + rail. */
+    private void applySelection(String previous, String name, InstanceEntry entry) {
+        if (previous != null && !previous.equals(name)) {
+            Region oldTile = tileByName.get(previous);
+            if (oldTile != null) {
+                oldTile.getStyleClass().remove("active");
+            }
+            Circle oldSel = selByName.get(previous);
+            if (oldSel != null) {
+                oldSel.getStyleClass().remove("on");
+            }
+        }
+        Region tile = tileByName.get(name);
+        if (tile == null) {
+            renderInstanceView(); /* no está en el grid: rebuild completo */
+            return;
+        }
+        if (!tile.getStyleClass().contains("active")) {
+            tile.getStyleClass().add("active");
+        }
+        Circle sel = selByName.get(name);
+        if (sel != null && !sel.getStyleClass().contains("on")) {
+            sel.getStyleClass().add("on");
+        }
+        updateRail(entry);
+    }
+
+    /** Flechas: mueve la selección una posición en el orden del grid
+        (primero servidor, luego custom — mismo orden que renderInstanceView). */
+    private void moveSelection(KeyCode code) {
+        int delta = (code == KeyCode.LEFT || code == KeyCode.UP) ? -1 : 1;
+        ctx.exec(() -> {
+            try {
+                List<InstanceEntry> instances = instancesCached();
+                String accountName = null;
+                try {
+                    JsonObject configClient = ctx.readConfigClient();
+                    Integer accountSelected = intOrNull(configClient, "account_selected");
+                    accountName = accountSelected != null
+                        ? str(ctx.db.readData("accounts", accountSelected).orElse(null), "name")
+                        : null;
+                } catch (Exception ignore) {
+                }
+                List<String> ordered = new ArrayList<>();
+                for (InstanceEntry instance : instances) {
+                    if (instance.isLocal() || instance.name() == null) {
+                        continue;
+                    }
+                    if (Boolean.TRUE.equals(instance.whitelistActive())
+                        && (instance.whitelist() == null || !instance.whitelist().contains(accountName))) {
+                        continue;
+                    }
+                    ordered.add(instance.name());
+                }
+                for (InstanceEntry instance : instances) {
+                    if (instance.isLocal() && instance.name() != null) {
+                        ordered.add(instance.name());
+                    }
+                }
+                if (ordered.isEmpty()) {
+                    return;
+                }
+                int index = ordered.indexOf(currentSelected);
+                int next = index < 0 ? 0 : Math.max(0, Math.min(ordered.size() - 1, index + delta));
+                String chosen = ordered.get(next);
+                if (!chosen.equals(currentSelected)) {
+                    ctx.runLater(() -> selectInstance(chosen));
+                }
+            } catch (Exception e) {
+                ctx.launcherLog.error("moveSelection: " + e.getMessage());
             }
         });
     }
@@ -2419,6 +2543,7 @@ public final class HomePanel implements Panel {
         synchronized (dlLog) {
             dlLog.clear(); /* el log del flyout es del launch actual */
         }
+        dlLogDirty = true;
         ctx.runLater(() -> {
             /* el CTA ya no se oculta en el launch: en verify/download muestra
                "Iniciando..." y en "running" se vuelve STOP (rosa + cuadrado). */
@@ -2535,17 +2660,24 @@ public final class HomePanel implements Panel {
                 dlCount.setVisible(true);
                 dlCount.setManaged(true);
             }
-            dlRows.getChildren().clear();
-            if (!importRows.isEmpty()) {
-                Label group = new Label("Importación");
-                group.getStyleClass().add("dl-group");
-                dlRows.getChildren().add(group);
-                for (DlRow r : importRows) {
+            /* El rebuild de filas solo corre si el log cambió (dirty): durante un
+               download refreshDlPopUi corre cada ~100 ms y las filas (hasta 80
+               HBox con dot+labels) se re-creaban idénticas 10x por segundo. */
+            if (dlLogDirty) {
+                Motion.release(dlRows);
+                dlRows.getChildren().clear();
+                if (!importRows.isEmpty()) {
+                    Label group = new Label("Importación");
+                    group.getStyleClass().add("dl-group");
+                    dlRows.getChildren().add(group);
+                    for (DlRow r : importRows) {
+                        dlRows.getChildren().add(dlRowNode(r));
+                    }
+                }
+                for (DlRow r : rows) {
                     dlRows.getChildren().add(dlRowNode(r));
                 }
-            }
-            for (DlRow r : rows) {
-                dlRows.getChildren().add(dlRowNode(r));
+                dlLogDirty = false;
             }
             boolean hasRows = !rows.isEmpty() || !importRows.isEmpty();
             dlDivider.setVisible(hasRows);
@@ -2625,6 +2757,7 @@ public final class HomePanel implements Panel {
                 dlLog.add(new DlRow(r[0], r[1]));
             }
         }
+        dlLogDirty = true;
         refreshDlPopUi();
     }
 
@@ -2646,6 +2779,7 @@ public final class HomePanel implements Panel {
                 importLog.add(new DlRow(r[0], r[1]));
             }
         }
+        dlLogDirty = true;
         refreshDlPopUi();
     }
 
