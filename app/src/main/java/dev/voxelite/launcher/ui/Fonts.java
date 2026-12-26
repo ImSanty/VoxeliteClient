@@ -81,17 +81,17 @@ public final class Fonts {
     /**
      * T1.3: fuentes de la consola (perezosa — la llama {@code ConsoleWindow}
      * al construirse). Idempotente.
+     *
+     * <p>Rediseño consola 2026-12-26: la UI pasa a Segoe UI (consistencia con
+     * el launcher principal) → solo se carga JetBrains Mono (log). Space
+     * Grotesk queda fuera: ~300 KB de RAM ahorrados (objetivo RAM diferido).
      */
     public static synchronized void loadConsoleFonts() {
         if (consoleFonts) {
             return;
         }
-        loadOrFail("/fonts/SpaceGrotesk-Regular.ttf");
-        loadOrFail("/fonts/SpaceGrotesk-Medium.ttf");
-        loadOrFail("/fonts/SpaceGrotesk-SemiBold.ttf");
         loadOrFail("/fonts/JetBrainsMono-Regular.ttf");
         loadOrFail("/fonts/JetBrainsMono-Medium.ttf");
-        loadOrFail("/fonts/JetBrainsMono-SemiBold.ttf");
         consoleFonts = true;
     }
 

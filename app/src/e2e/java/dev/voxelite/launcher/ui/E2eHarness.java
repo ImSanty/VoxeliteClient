@@ -66,6 +66,8 @@ public final class E2eHarness {
                 e2eDlShot();
             } else if ("statusshot".equals(mode)) {
                 e2eStatusShot();
+            } else if ("consoleshort".equals(mode)) {
+                e2eConsoleShot();
             } else if ("switchshot".equals(mode)) {
                 e2eSwitchShot();
             } else if ("formshot".equals(mode)) {
@@ -95,6 +97,34 @@ public final class E2eHarness {
             ctx.launcherLog.error("E2E: " + t);
             ctx.runLater(() -> System.exit(1));
         }
+    }
+
+    /** consoleshort (2026-12-26, rediseño consola): siembra el buffer con una
+     *  línea por nivel + meta, abre la consola y captura el layout nuevo. */
+    private void e2eConsoleShot() throws Exception {
+        if (!waitFor(() -> ui(() -> panelVisible("home")), 60000)) {
+            e2eMarker("FAIL home-visible");
+            return;
+        }
+        ui(() -> {
+            ctx.consoleUi.state("closed", "Juego cerrado correctamente",
+                java.util.Map.of("instance", "Modpack", "version", "1.20.1", "account", "ImSanty"));
+            ctx.consoleUi.log("Juego cerrado correctamente", "status", "launcher");
+            ctx.consoleUi.log("Descargados 12 de 12 archivos (14.2 MB)", "info", "download");
+            ctx.consoleUi.log("[Client thread] INFO: Finished loading 156 recipes", "stdout", "minecraft");
+            ctx.consoleUi.log("Texture atlas took 812 ms", "warn", "minecraft");
+            ctx.consoleUi.log("Failed to verify jar (checksum mismatch)", "error", "launcher");
+            ctx.consoleUi.log("Frame escrito al pipe en 0 ms", "info", "discord");
+        });
+        ui(() -> ctx.consoleWindow.open(true, null));
+        if (waitFor(() -> ui(() -> ctx.consoleWindow.isOpen()), 8000)) {
+            Thread.sleep(600);
+            shotWin("Voxelite Console", "console-redesign.png");
+        } else {
+            e2eMarker("FAIL console-open");
+        }
+        ui(() -> ctx.consoleWindow.closeWindow());
+        e2eMarker("consoleshort-ok");
     }
 
     /** statusrace (2026-12-26, bug usuario): offline ~8s → switch a online;

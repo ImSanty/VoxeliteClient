@@ -155,13 +155,14 @@ public final class ConsoleUi {
         return String.format("%02d:%02d:%02d", ldt.getHour(), ldt.getMinute(), ldt.getSecond());
     }
 
-    /** Colores por estado (T4.15). */
+    /** Colores por estado (T4.15; remapeados a la paleta flat-dark del
+     *  rediseño 2026-12-26: verde #0dd166 running, rojo #f25573 error). */
     public static final Map<String, String> PHASE_COLORS = Map.of(
-        "idle", "#99a0c3",
+        "idle", "#98a0ad",
         "preparing", "#ffd65f",
         "download", "#9bf0ff",
         "verifying", "#9bf0ff",
-        "running", "#48f2b3",
-        "closed", "#c4c9ff",
-        "error", "#ff7b7b");
+        "running", "#0dd166",
+        "closed", "#b9c2cc",
+        "error", "#f25573");
 }
