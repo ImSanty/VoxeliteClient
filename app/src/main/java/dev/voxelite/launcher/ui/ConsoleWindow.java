@@ -26,6 +26,9 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Line;
+import javafx.scene.shape.LineTo;
+import javafx.scene.shape.MoveTo;
+import javafx.scene.shape.Path;
 import javafx.stage.Stage;
 
 /**
@@ -321,15 +324,16 @@ public final class ConsoleWindow {
         return box;
     }
 
-    /** Flecha abajo (auto-scroll): vertical + chevron. */
+    /** Flecha abajo (auto-scroll): vertical + chevron. Un único Path con tres
+     *  subpaths — con Lines separadas el StackPane las centraba por bounds
+     *  propias y se cruzaban en el centro (asterisco en vez de flecha). */
     private static Node autoIcon() {
-        Line stem = new Line(7, 2, 7, 9);
-        Line left = new Line(3, 6, 7, 10);
-        Line right = new Line(11, 6, 7, 10);
-        stem.getStyleClass().add("console-auto-line");
-        left.getStyleClass().add("console-auto-line");
-        right.getStyleClass().add("console-auto-line");
-        StackPane box = new StackPane(stem, left, right);
+        Path arrow = new Path();
+        arrow.getElements().addAll(
+            new MoveTo(7, 2), new LineTo(7, 9),
+            new MoveTo(3, 6), new LineTo(7, 10), new LineTo(11, 6));
+        arrow.getStyleClass().add("console-auto-line");
+        StackPane box = new StackPane(arrow);
         box.getStyleClass().add("console-icon");
         return box;
     }
