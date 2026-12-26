@@ -2502,8 +2502,16 @@ public final class HomePanel implements Panel {
         // ya lo trae) para que checkFiles no borre los mods de la instancia.
         LocalInstance local = options.local();
         if (local != null) {
-            if (local.java() != null && local.java().path() != null && !local.java().path().isBlank()) {
-                opt.java = new LaunchOptions.JavaOptions(local.java().path(), local.java().version(), "jre");
+            // override por version de runtime: path propio o version (8/17/21/25;
+            // la version sola baja el runtime de Adoptium Temurin). path gana.
+            if (local.java() != null) {
+                String localJavaPath = local.java().path() != null && !local.java().path().isBlank()
+                    ? local.java().path() : null;
+                String localJavaVersion = local.java().version() != null && !local.java().version().isBlank()
+                    ? local.java().version() : null;
+                if (localJavaPath != null || localJavaVersion != null) {
+                    opt.java = new LaunchOptions.JavaOptions(localJavaPath, localJavaVersion, "jre");
+                }
             }
             /* args propios: reemplazan los globales (opt.jvmArgs solo lleva lo
                del usuario; el engine agrega los core despues). */
@@ -2532,6 +2540,19 @@ public final class HomePanel implements Panel {
             }
             opt.verify = false;
             opt.localAssets = ctx.instanceStore().localAssets(options.name());
+        } else if (options.raw() != null && options.raw().has("java")
+                && options.raw().get("java").isJsonObject()) {
+            // instancias del servidor: override java desde instances.json (campo
+            // aditivo `java: {path, version}`; el backend lo sirve tal cual, no
+            // requiere tocar el server). path gana sobre version.
+            JsonObject java = options.raw().getAsJsonObject("java");
+            String serverJavaPath = str(java, "path");
+            String serverJavaVersion = str(java, "version");
+            if (!serverJavaPath.isEmpty() || !serverJavaVersion.isEmpty()) {
+                opt.java = new LaunchOptions.JavaOptions(
+                    serverJavaPath.isEmpty() ? null : serverJavaPath,
+                    serverJavaVersion.isEmpty() ? null : serverJavaVersion, "jre");
+            }
         }
         return opt;
     }

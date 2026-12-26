@@ -55,6 +55,7 @@ public final class InstanceForm {
     private final CheckBox memoryCustom = new CheckBox("Memoria");
     private final TextField memField = new TextField();
     private final CheckBox javaCustom = new CheckBox("Java");
+    private final ComboBox<String> javaVersionCombo = new ComboBox<>();
     private final TextField javaPathField = new TextField();
     private final Button javaBrowseButton = new Button("Abrir");
     private final CheckBox argsCustom = new CheckBox("Argumentos JVM");
@@ -156,7 +157,16 @@ public final class InstanceForm {
         javaPathField.setDisable(true);
         HBox.setHgrow(javaPathField, Priority.ALWAYS);
         javaPathField.textProperty().addListener((obs, old, value) -> clearError(javaPathField, javaError));
+        /* version de runtime por instancia (8/17/21/25): sin path propio, el
+           resolver baja ese runtime de Adoptium Temurin (pedido 2026-12-26). */
+        dark(javaVersionCombo);
+        javaVersionCombo.setEditable(true);
+        javaVersionCombo.getItems().addAll("8", "17", "21", "25");
+        javaVersionCombo.setPromptText("version (8/17/21/25)");
+        javaVersionCombo.setDisable(true);
+        HBox.setHgrow(javaVersionCombo, Priority.ALWAYS);
         javaCustom.selectedProperty().addListener((obs, old, value) -> {
+            javaVersionCombo.setDisable(!value);
             javaPathField.setDisable(!value);
             javaBrowseButton.setDisable(!value);
         });
@@ -207,9 +217,14 @@ public final class InstanceForm {
 
         /* columna JAVA: los 4 overrides (memoria/runtime/args/env) en un box
            inset + el icono abajo; toggle por fila → campo off = global. */
+        /* fila version + fila path apiladas bajo el mismo toggle "Java". */
+        VBox javaControls = new VBox(10,
+            new HBox(12, javaVersionCombo),
+            new HBox(12, javaPathField, javaBrowseButton));
+        HBox.setHgrow(javaControls, Priority.ALWAYS);
         VBox javaBox = new VBox(14,
             toggleRow(memoryCustom, memField), memError,
-            toggleRow(javaCustom, javaPathField, javaBrowseButton), javaError,
+            toggleRow(javaCustom, javaControls), javaError,
             toggleRow(argsCustom, argsField),
             toggleRow(envCustom, envField));
         javaBox.getStyleClass().add("form-box");
@@ -362,6 +377,7 @@ public final class InstanceForm {
         memoryCustom.setSelected(false);
         memField.clear();
         javaCustom.setSelected(false);
+        javaVersionCombo.setValue(null);
         javaPathField.clear();
         argsCustom.setSelected(false);
         argsField.clear();
@@ -432,8 +448,10 @@ public final class InstanceForm {
         memoryCustom.setSelected(mem);
         memField.setText(mem ? String.valueOf(instance.memory().max()) : "");
         boolean path = java != null && java.path() != null && !java.path().isBlank();
-        javaCustom.setSelected(path);
+        boolean versionSet = java != null && java.version() != null && !java.version().isBlank();
+        javaCustom.setSelected(path || versionSet);
         javaPathField.setText(path ? java.path() : "");
+        javaVersionCombo.setValue(versionSet ? java.version() : null);
         boolean args = java != null && java.args() != null && !java.args().isBlank();
         argsCustom.setSelected(args);
         argsField.setText(args ? java.args() : "");
@@ -708,6 +726,8 @@ public final class InstanceForm {
         if (!valid) {
             return;
         }
+        String javaVersion = javaCustom.isSelected() && javaVersionCombo.getValue() != null
+            && !javaVersionCombo.getValue().isBlank() ? javaVersionCombo.getValue().trim() : null;
         String javaPath = javaCustom.isSelected() && !javaPathField.getText().isBlank()
             ? javaPathField.getText().trim() : null;
         String args = argsCustom.isSelected() && !argsField.getText().isBlank()
@@ -722,7 +742,7 @@ public final class InstanceForm {
         }
 
         InstanceStore.CreateSpec spec = new InstanceStore.CreateSpec(name, iconPath, null,
-            version, loaderType, build, javaPath, null, args, env, min, max);
+            version, loaderType, build, javaPath, javaVersion, args, env, min, max);
 
         if (editing != null) {
             String existing = editing.name();
