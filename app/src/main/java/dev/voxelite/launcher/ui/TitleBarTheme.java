@@ -16,6 +16,7 @@ import javafx.animation.KeyFrame;
 import javafx.animation.PauseTransition;
 import javafx.animation.Timeline;
 import javafx.application.Platform;
+import javafx.scene.image.Image;
 import javafx.stage.Stage;
 import javafx.util.Duration;
 
@@ -93,6 +94,12 @@ public final class TitleBarTheme {
      * ya se haya cerrado.
      */
     public static void applyToStage(Stage stage) {
+        /* Icono de la app en barra/taskbar (2026-12-26: solo la principal lo
+           tenía; consola/settings/login mostraban el default de JavaFX).
+           Cross-platform: el icono no depende del tema DWM. */
+        if (stage != null) {
+            applyAppIcon(stage);
+        }
         if (!com.sun.jna.Platform.isWindows() || stage == null) {
             return;
         }
@@ -102,6 +109,28 @@ public final class TitleBarTheme {
         }
         REGISTERED.put(title, (int) Math.max(0, stage.getMinWidth()));
         Platform.runLater(() -> applyWithRetry(title, 0));
+    }
+
+    /** Icono cacheado de la app (Image es inmutable/shareable entre stages). */
+    private static volatile Image iconCache;
+
+    private static void applyAppIcon(Stage stage) {
+        if (!stage.getIcons().isEmpty()) {
+            return; /* la principal ya lo agrega en AppShell */
+        }
+        try {
+            java.net.URL url = TitleBarTheme.class.getResource("/images/icon.png");
+            if (url != null) {
+                Image img = iconCache;
+                if (img == null) {
+                    img = new Image(url.toExternalForm());
+                    iconCache = img;
+                }
+                stage.getIcons().add(img);
+            }
+        } catch (Throwable ignore) {
+            // no-op: icono default de JavaFX
+        }
     }
 
     private static void applyWithRetry(String title, int attempt) {
