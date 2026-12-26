@@ -1011,15 +1011,12 @@ TextField:focused, PasswordField:focused {
     -fx-min-width: 14; -fx-min-height: 14;
     -fx-pref-width: 14; -fx-pref-height: 14;
 }
-.console-icon-copy-outer, .console-icon-copy-inner {
-    -fx-border-color: #f5f5f5;
-    -fx-border-width: 2;
-    -fx-border-radius: 3;
-    -fx-background-color: transparent;
+.console-icon-copy {
+    -fx-stroke: #f5f5f5;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-join: round;
+    -fx-fill: transparent;
 }
-.console-icon-copy-outer { -fx-min-width: 12; -fx-min-height: 12; -fx-pref-width: 12; -fx-pref-height: 12; }
-.console-icon-copy-inner { -fx-min-width: 10; -fx-min-height: 10; -fx-pref-width: 10; -fx-pref-height: 10; }
-.console-icon-line { -fx-stroke: #f5f5f5; -fx-stroke-width: 2; }
 
 /* meta chips del header (chip entero oculto si el valor viene vacío) */
 .console-meta { -fx-alignment: center-left; }

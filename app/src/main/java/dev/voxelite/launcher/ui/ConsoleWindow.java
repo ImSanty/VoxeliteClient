@@ -25,10 +25,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
-import javafx.scene.shape.Line;
+import javafx.scene.shape.HLineTo;
 import javafx.scene.shape.LineTo;
 import javafx.scene.shape.MoveTo;
 import javafx.scene.shape.Path;
+import javafx.scene.shape.VLineTo;
 import javafx.stage.Stage;
 
 /**
@@ -153,10 +154,6 @@ public final class ConsoleWindow {
         copyBtn.setGraphic(copyIcon());
         copyBtn.setTooltip(new javafx.scene.control.Tooltip("Copiar todo"));
         copyBtn.getStyleClass().add("console-toolbar-btn");
-        Button clearBtn = new Button();
-        clearBtn.setGraphic(crossIcon());
-        clearBtn.setTooltip(new javafx.scene.control.Tooltip("Limpiar"));
-        clearBtn.getStyleClass().add("console-toolbar-btn");
         copyBtn.setOnAction(e -> {
             Clipboard clipboard = Clipboard.getSystemClipboard();
             clipboard.setContent(Map.of(DataFormat.PLAIN_TEXT, shim.ctx.consoleUi.copyText()));
@@ -164,8 +161,10 @@ public final class ConsoleWindow {
             shim.ctx.schedule(() -> shim.ctx.runLater(
                 () -> statusText.setText(shim.ctx.consoleUi.label())), 1500);
         });
-        clearBtn.setOnAction(e -> shim.ctx.consoleUi.clear());
-        HBox actions = new HBox(6, copyBtn, clearBtn);
+        /* El botón X (limpiar) se quitó (2026-12-26, pedido usuario): con la
+           barra nativa de Windows el cierre ya está cubierto y la X se leía
+           como "cerrar". El clear queda como atajo Ctrl+L. */
+        HBox actions = new HBox(6, copyBtn);
         actions.getStyleClass().add("console-actions");
 
         Region headerSpacer = new Region();
@@ -218,7 +217,7 @@ public final class ConsoleWindow {
         // ---- footer: contadores + atajos
         footerText = new Label("");
         footerText.getStyleClass().add("console-footer-text");
-        Label hint = new Label("Ctrl+F buscar · Esc limpiar");
+        Label hint = new Label("Ctrl+F buscar · Ctrl+L limpiar");
         hint.getStyleClass().add("console-footer-hint");
         Region footerSpacer = new Region();
         HBox.setHgrow(footerSpacer, Priority.ALWAYS);
@@ -237,6 +236,9 @@ public final class ConsoleWindow {
             if (e.isControlDown() && e.getCode() == KeyCode.F) {
                 filter.requestFocus();
                 filter.selectAll();
+                e.consume();
+            } else if (e.isControlDown() && e.getCode() == KeyCode.L) {
+                shim.ctx.consoleUi.clear();
                 e.consume();
             } else if (e.getCode() == KeyCode.ESCAPE && !filterText.isEmpty()) {
                 filter.setText("");
@@ -304,26 +306,15 @@ public final class ConsoleWindow {
         cls.add(levelOn.get(key) ? "on" : "off");
     }
 
-    /** .icon-copy del original (dos boxes 2px superpuestos) → shapes JavaFX. */
+    /** Copy: dos contornos 8x8 desfasados diagonalmente (el par superpuesto
+     *  anterior leía como "0" a 32px). */
     private static Node copyIcon() {
-        Region outer = new Region();
-        outer.getStyleClass().add("console-icon-copy-outer");
-        outer.setTranslateX(2);
-        outer.setTranslateY(-2);
-        Region inner = new Region();
-        inner.getStyleClass().add("console-icon-copy-inner");
-        StackPane box = new StackPane(inner, outer);
-        box.getStyleClass().add("console-icon");
-        return box;
-    }
-
-    /** .icon-clear/.icon-close del original (dos líneas 2px cruzadas). */
-    private static Node crossIcon() {
-        Line a = new Line(2, 2, 12, 12);
-        Line b = new Line(2, 12, 12, 2);
-        a.getStyleClass().add("console-icon-line");
-        b.getStyleClass().add("console-icon-line");
-        StackPane box = new StackPane(a, b);
+        Path copy = new Path();
+        copy.getElements().addAll(
+            new MoveTo(1, 5), new HLineTo(9), new VLineTo(13), new HLineTo(1), new VLineTo(5),
+            new MoveTo(5, 1), new HLineTo(13), new VLineTo(9), new HLineTo(5), new VLineTo(1));
+        copy.getStyleClass().add("console-icon-copy");
+        StackPane box = new StackPane(copy);
         box.getStyleClass().add("console-icon");
         return box;
     }
