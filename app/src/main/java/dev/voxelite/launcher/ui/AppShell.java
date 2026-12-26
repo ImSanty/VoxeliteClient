@@ -816,10 +816,17 @@ public final class AppShell {
     }
 
     public void mainWindowHide() {
+        /* Optimización red (2026-12-26): con la ventana oculta durante el juego,
+           status poll y presence board no se ven → se pausan (heartbeat de
+           presencia sigue para que los demás clientes vean el estado playing). */
+        statusPoller.setPaused(true);
+        ctx.presenceBoard.setPaused(true);
         ctx.runLater(() -> stage.hide());
     }
 
     public void mainWindowShow() {
+        statusPoller.setPaused(false);
+        ctx.presenceBoard.setPaused(false);
         ctx.runLater(() -> stage.show());
     }
 

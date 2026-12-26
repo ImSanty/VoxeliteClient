@@ -45,6 +45,11 @@ public final class PresenceClient {
     private ScheduledFuture<?> heartbeat;
     private ScheduledFuture<?> poll;
 
+    /* Pausa del poll (AppShell hide/show): con la ventana oculta durante el juego
+       el board no se ve — el GET cada 5 s se corta. El heartbeat SIGUE (mantiene
+       viva la entrada propia con estado playing para los demás clientes). */
+    private volatile boolean paused;
+
     /** Último payload pusheado con éxito (uuid para heartbeat/DELETE). */
     private JsonObject lastPayload;
     private String lastEtag;
@@ -117,8 +122,28 @@ public final class PresenceClient {
         }
         // Cada acción que cambia estado fuerza el refresco del listado propio
         // (no esperar el próximo poll): la lista se actualiza al instante.
-        if (tryPush(payload)) {
+        // (Con el poll pausado — ventana oculta — no se forcea el GET.)
+        if (tryPush(payload) && !paused) {
             pollPlayers();
+        }
+    }
+
+    /** Pausa/reanuda solo el poll del listado (heartbeat intacto). Idempotente. */
+    public synchronized void setPaused(boolean pause) {
+        if (pause == paused) {
+            return;
+        }
+        paused = pause;
+        if (scheduler == null) {
+            return; // aún no arrancó: no hay nada que pausar/reanudar
+        }
+        if (pause) {
+            if (poll != null) {
+                poll.cancel(false);
+                poll = null;
+            }
+        } else if (poll == null) {
+            poll = scheduler.scheduleAtFixedRate(this::pollPlayers, pollMs, pollMs, TimeUnit.MILLISECONDS);
         }
     }
 

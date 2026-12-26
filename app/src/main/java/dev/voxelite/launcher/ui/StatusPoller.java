@@ -47,6 +47,12 @@ final class StatusPoller {
     private volatile String statusGuard;
     private final java.util.concurrent.atomic.AtomicInteger statusToken = new java.util.concurrent.atomic.AtomicInteger();
 
+    /* Pausa del poll (AppShell.mainWindowHide/Show): con el juego corriendo y la
+       ventana oculta el status no se ve — seguir fetcheando cada 3 s era red y
+       CPU muerta. La sesión queda viva (lastGood etc.) y al re-show se retoma. */
+    private volatile boolean paused;
+    private volatile StatusSession activeSession;
+
     /** Snapshot de `setStatus` (`lastGoodSnapshot`). */
     private record Snapshot(int ping, int players, String icon) {
     }
@@ -122,6 +128,7 @@ final class StatusPoller {
         session.port = port;
         session.displayLabel = displayLabel;
         session.normalized = normalized;
+        activeSession = session;
 
         if (ip == null || ip.isEmpty()) {
             ctx.runLater(() -> applyOffline(session));
@@ -207,8 +214,20 @@ final class StatusPoller {
             }
         }
 
-        if (isCurrent(s)) {
+        if (isCurrent(s) && !paused) {
             ctx.schedule(() -> pollCycle(s), 3000);
+        }
+    }
+
+    /** Pausa/reanuda el poll (ventana principal hide/show durante el juego).
+     *  Al reanudar se relanza un ciclo de la sesión vigente si sigue current. */
+    public void setPaused(boolean pause) {
+        paused = pause;
+        if (!pause) {
+            StatusSession s = activeSession;
+            if (s != null && isCurrent(s)) {
+                ctx.exec(() -> pollCycle(s));
+            }
         }
     }
 
@@ -375,10 +394,10 @@ final class StatusPoller {
         if (serverStatusText != null) {
             removeAllClass(serverStatusText, "offline");
             addClassOnce(serverStatusText, "neutral");
-            serverStatusText.setText("—");
+            setTextOnce(serverStatusText, "—");
         }
         if (playerCountLabel != null) {
-            playerCountLabel.setText("—");
+            setTextOnce(playerCountLabel, "—");
         }
         if (statusPlayerContainer != null) {
             removeAllClass(statusPlayerContainer, "offline");
@@ -401,12 +420,14 @@ final class StatusPoller {
         }
         if (serverStatusText != null) {
             // .server-status-text del original: text-transform uppercase
-            serverStatusText.setText(("Online - " + snapshot.ping() + " ms").toUpperCase());
+            // setTextOnce: hasta 3 refreshUI por ciclo (externo + 2 SLP) suelen
+            // traer el mismo texto → sin el guard se relayoutaba 3x por ciclo.
+            setTextOnce(serverStatusText, ("Online - " + snapshot.ping() + " ms").toUpperCase());
             removeAllClass(serverStatusText, "offline");
             removeAllClass(serverStatusText, "neutral");
         }
         if (playerCountLabel != null) {
-            playerCountLabel.setText(String.valueOf(snapshot.players()));
+            setTextOnce(playerCountLabel, String.valueOf(snapshot.players()));
         }
         if (statusPlayerContainer != null) {
             removeAllClass(statusPlayerContainer, "offline");
@@ -428,10 +449,10 @@ final class StatusPoller {
             addClassOnce(serverStatusText, "offline");
             /* "Offline - 0 ms" (el original usaba "Server - 0 ms", inconsistente
                con "Online - X ms"; feedback 2026-12-25: se unifica el par). */
-            serverStatusText.setText("Offline - 0 ms".toUpperCase());
+            setTextOnce(serverStatusText, "Offline - 0 ms".toUpperCase());
         }
         if (playerCountLabel != null) {
-            playerCountLabel.setText("0");
+            setTextOnce(playerCountLabel, "0");
         }
         if (statusPlayerContainer != null) {
             removeAllClass(statusPlayerContainer, "neutral");
@@ -454,6 +475,13 @@ final class StatusPoller {
     private static void addClassOnce(javafx.scene.Node node, String name) {
         if (!node.getStyleClass().contains(name)) {
             node.getStyleClass().add(name);
+        }
+    }
+
+    /** setText solo si el valor cambió (evita relayouts redundantes por ciclo). */
+    private static void setTextOnce(Label label, String text) {
+        if (!text.equals(label.getText())) {
+            label.setText(text);
         }
     }
 
