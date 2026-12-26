@@ -94,12 +94,7 @@ public final class TitleBarTheme {
      * ya se haya cerrado.
      */
     public static void applyToStage(Stage stage) {
-        /* Icono de la app en barra/taskbar (2026-12-26: solo la principal lo
-           tenía; consola/settings/login mostraban el default de JavaFX).
-           Cross-platform: el icono no depende del tema DWM. */
-        if (stage != null) {
-            applyAppIcon(stage);
-        }
+        applyIcon(stage);
         if (!com.sun.jna.Platform.isWindows() || stage == null) {
             return;
         }
@@ -109,6 +104,18 @@ public final class TitleBarTheme {
         }
         REGISTERED.put(title, (int) Math.max(0, stage.getMinWidth()));
         Platform.runLater(() -> applyWithRetry(title, 0));
+    }
+
+    /**
+     * Icono de la app en la taskbar/barra del stage (2026-12-26: solo la
+     * principal lo tenía; el resto del launcher mostraba el default de
+     * JavaFX). Cross-platform y no-op si el stage ya trae icono. Público para
+     * las ventanas SIN barra nativa (splash, que corre el update-check).
+     */
+    public static void applyIcon(Stage stage) {
+        if (stage != null) {
+            applyAppIcon(stage);
+        }
     }
 
     /** Icono cacheado de la app (Image es inmutable/shareable entre stages). */

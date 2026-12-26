@@ -47,6 +47,9 @@ public final class SplashWindow {
     public void start() {
         stage.initStyle(StageStyle.UNDECORATED);
         stage.setTitle("VoxeliteLauncher");
+        /* Icono de la app en la taskbar durante el arranque/update-check
+           (2026-12-26: undecorated → no pasa por applyToStage). */
+        TitleBarTheme.applyIcon(stage);
 
         // logo.png viejo eliminado del repo (decision del usuario 2026-12-19):
         // el splash usa el icon.png del launcher.
