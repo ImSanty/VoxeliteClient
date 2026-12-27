@@ -74,6 +74,8 @@ public final class E2eHarness {
                 e2eFormShot();
             } else if ("editshot".equals(mode)) {
                 e2eEditShot();
+            } else if ("javaversion".equals(mode)) {
+                e2eJavaVersion();
             } else if ("aboutshot".equals(mode)) {
                 e2eAboutShot();
             } else if ("statusrace".equals(mode)) {
@@ -427,6 +429,57 @@ public final class E2eHarness {
     }
 
     /**
+     * Override de version de Java por instancia (f110691 + 68d7cf5, 2026-12-27,
+     * pedido usuario): la instancia importada "NeoForge 1.21.1" ya trae
+     * `java.version=25` en su instance.json y `runtime/` esta vacio → el
+     * resolver debe bajar Temurin 25 de Adoptium (`runtime/jre-25`) y el juego
+     * arranca con ese Java. Se selecciona por tile, se lanza, se capturan el
+     * launcher y el juego, se cierra y se informa la evidencia del resolver.
+     */
+    private void e2eJavaVersion() throws Exception {
+        if (!waitFor(() -> ui(() -> panelVisible("home")), 60000)) {
+            e2eMarker("FAIL home-visible");
+            return;
+        }
+        Thread.sleep(1200);
+        String name = "NeoForge 1.21.1";
+        Region tile = ui(() -> shell.homePanel.tileFor(name));
+        if (tile == null) {
+            e2eMarker("FAIL tile " + name);
+            return;
+        }
+        clickFX(tile);
+        Thread.sleep(500);
+        e2eMarker("instance-chosen " + ui(() -> shell.homePanel.instanceSelectLabel().getText()));
+        if (!ui(() -> shell.hasAccount())) {
+            e2eMarker("FAIL no-account");
+            return;
+        }
+        clickFX(shell.homePanel.playInstance());
+        e2eMarker("play-clicked");
+        boolean running = waitFor(() -> "running".equals(ctx.consoleUi.phase()), 300000);
+        /* El exe queda anidado en la carpeta del JDK (jdk-25.0.5.1+2-jre/bin):
+           se busca recursivamente, no con la ruta literal. */
+        e2eMarker("runtime-jre25 " + hasJavaw(Path.of(ctx.runtimePath(), "jre-25")));
+        if (!running) {
+            e2eMarker("FAIL game-running phase=" + ctx.consoleUi.phase());
+            return;
+        }
+        e2eMarker("game-running");
+        Thread.sleep(10000); /* margen de boot: neoforge imprime banner/mods */
+        shotWin("VoxeliteLauncher", "jv-running-launcher.png");
+        shotWin("Minecraft", "jv-running-mc.png");
+        shell.homePanel.stopGame();
+        if (waitFor(() -> ctx.consoleUi.entries().stream()
+                .anyMatch(e -> e.message().contains("finalizado")), 120000)) {
+            e2eMarker("game-closed");
+        } else {
+            e2eMarker("FAIL game-closed");
+        }
+        e2eMarker("javaversion-done");
+    }
+
+    /**
      * Form de creacion redisenado (2026-12-26): captura idle + los 4 overrides
      * java activados (columna derecha completa) + loader custom (la ventana
      * re-mide con la fila de build).
@@ -656,6 +709,23 @@ public final class E2eHarness {
                 collectMenuCells(c, sb);
             }
         }
+    }
+
+    /** Busca `bin/javaw.exe` recursivamente bajo la carpeta del runtime. */
+    private boolean hasJavaw(Path root) {
+        if (!Files.isDirectory(root)) {
+            return false;
+        }
+        try (java.util.stream.Stream<Path> stream = Files.list(root)) {
+            for (Path dir : stream.filter(Files::isDirectory).toList()) {
+                if (Files.exists(dir.resolve("bin/javaw.exe")) || hasJavaw(dir)) {
+                    return true;
+                }
+            }
+        } catch (IOException e) {
+            return false;
+        }
+        return false;
     }
 
     private void e2eMarker(String msg) {
