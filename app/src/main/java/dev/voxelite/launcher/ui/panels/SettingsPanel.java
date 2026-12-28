@@ -542,10 +542,10 @@ public final class SettingsPanel implements Panel {
         commitOnEdit(maxFilesInput, () -> lastMaxFiles, this::commitMaxFiles);
         maxFilesReset.setOnMouseClicked(e -> {
             programmatic = true;
-            maxFilesInput.setText("5");
+            maxFilesInput.setText("8");
             programmatic = false;
-            lastMaxFiles = "5";
-            writeLauncherField("download_multi", 5);
+            lastMaxFiles = "8";
+            writeLauncherField("download_multi", 8);
         });
 
         consoleHiddenBtn.setOnMouseClicked(e -> setConsoleMode("hidden"));
@@ -580,14 +580,14 @@ public final class SettingsPanel implements Panel {
         JsonObject lc = obj(configClient, "launcher_config");
         Integer downloadMulti = lc != null ? intOrNull(lc, "download_multi") : null;
         JsonObject gc = obj(obj(configClient, "game_config"), "screen_size");
-        // V6: fallback 1920x1080 = paridad con el original (settings.js:267-270).
-        // El seed (LauncherContext) y el reset de esta misma clase siguen en
-        // 1280/720 — decisión del usuario.
+        // Default 1280x720 en seed, fallback y reset (decisión del usuario,
+        // 2026-12-28); el fallback 1920x1080 del original (settings.js:267-270)
+        // queda abandonado.
         String width = gc != null && gc.has("width") && !gc.get("width").isJsonNull()
-            ? gc.get("width").getAsString() : "1920";
+            ? gc.get("width").getAsString() : "1280";
         String height = gc != null && gc.has("height") && !gc.get("height").isJsonNull()
-            ? gc.get("height").getAsString() : "1080";
-        String maxFiles = String.valueOf(downloadMulti != null ? downloadMulti : 5);
+            ? gc.get("height").getAsString() : "720";
+        String maxFiles = String.valueOf(downloadMulti != null ? downloadMulti : 8);
 
         String consoleMode = lc != null ? str(lc, "consoleMode") : null;
         boolean rpcEnabled = lc == null || !lc.has("discordPresenceEnabled")

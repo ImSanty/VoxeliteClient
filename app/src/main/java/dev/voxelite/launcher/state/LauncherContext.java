@@ -119,7 +119,9 @@ public final class LauncherContext {
         db.updateData("configClient", data);
     }
 
-    /** Seed literal de `launcher.js` (`initConfigClient`). */
+    /** Seed inicial de `configClient` (misma estructura que el `launcher.js`
+     * original; los valores son los defaults del usuario, 2026-12-28: RAM 12 GB
+     * y 8 descargas paralelas — el original sembraba 2/4 y 5). */
     public void seedConfigClient() throws IOException {
         if (db.readData("configClient", 1).isEmpty()) {
             JsonObject seed = new JsonObject();
@@ -128,8 +130,8 @@ public final class LauncherContext {
             JsonObject javaConfig = new JsonObject();
             javaConfig.add("java_path", JsonNull.INSTANCE);
             JsonObject memory = new JsonObject();
-            memory.addProperty("min", 2);
-            memory.addProperty("max", 4);
+            memory.addProperty("min", 12);
+            memory.addProperty("max", 12);
             javaConfig.add("java_memory", memory);
             seed.add("java_config", javaConfig);
             JsonObject gameConfig = new JsonObject();
@@ -139,7 +141,7 @@ public final class LauncherContext {
             gameConfig.add("screen_size", screen);
             seed.add("game_config", gameConfig);
             JsonObject launcherConfig = new JsonObject();
-            launcherConfig.addProperty("download_multi", 5);
+            launcherConfig.addProperty("download_multi", 8);
             launcherConfig.addProperty("closeLauncher", "close-launcher");
             launcherConfig.addProperty("intelEnabledMac", true);
             launcherConfig.addProperty("consoleMode", "hidden");

@@ -2457,7 +2457,7 @@ public final class HomePanel implements Panel {
         opt.version = options.loadder() != null ? options.loadder().minecraftVersion() : null;
         opt.detached = !"close-all".equals(closeLauncher);
         opt.downloadFileMultiple = intOrNull(launcherConfig, "download_multi") != null
-            ? intOrNull(launcherConfig, "download_multi") : 5;
+            ? intOrNull(launcherConfig, "download_multi") : 8;
         opt.intelEnabledMac = launcherConfig != null && launcherConfig.has("intelEnabledMac")
             && launcherConfig.get("intelEnabledMac").getAsBoolean();
         String loaderType = options.loadder() != null ? options.loadder().loadderType() : null;

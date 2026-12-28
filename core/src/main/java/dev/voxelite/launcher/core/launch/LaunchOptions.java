@@ -33,7 +33,7 @@ public final class LaunchOptions {
     public boolean detached = false;
     public boolean intelEnabledMac = false;
     public boolean ignoreLog4j = false;
-    public int downloadFileMultiple = 5;
+    public int downloadFileMultiple = 8;
     public boolean bypassOffline = false;
     public LoaderConfig loader = new LoaderConfig("./loader", null, "latest", false);
     public String mcp = null;
