@@ -419,7 +419,7 @@ public final class Microsoft {
      * A2: el campo `error` del payload puede venir en forma string o en forma
      * de OBJETO (`{"code":...,"message":...}` — forma real de varios fallos
      * XBL/XSTS). El original usaba un truthy check que aceptaba cualquier
-     * forma conservando errorType y refresh_token; el `getAsString()` del port
+     * forma conservando errorType y refresh_token; un `getAsString()`
      * lanzaba UnsupportedOperationException con la forma objeto y el catch
      * global lo degradaba a error de red con mensaje null.
      */

@@ -1,9 +1,8 @@
 # Changelog
 
-Versionado del port: la fuente de verdad es `version` en `gradle.properties`
-(equivalente al `version` de package.json del original). El port versiona de
-forma independiente del launcher Electron original (1.0.0 es la primera
-release del port, no una paridad de versiones con el 1.2.0 original).
+Versionado del launcher: la fuente de verdad es `version` en `gradle.properties`
+(equivalente al `version` de package.json del original). 1.0.0 es la primera
+release del launcher.
 
 Procedimiento de release:
 
@@ -84,7 +83,7 @@ Procedimiento de release:
 
 ## [0.0.0-alpha] - 2026-12-19
 
-- Primera release del port: Java 21 + JavaFX 21, jpackage MSI/EXE
+- Primera release: Java 21 + JavaFX 21, jpackage MSI/EXE
   (`VoxeliteLauncher-win-x64.msi` / `.exe`, convención electron-builder del
   original).
 - Paridad funcional con el launcher Electron (Fases 0–4: auth Microsoft,

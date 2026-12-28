@@ -302,7 +302,7 @@ public final class DiscordIpc {
      * original JS `undefined` desaparece con JSON.stringify). Sin esta
      * conversión Discord ignoraba la imagen y el elapsed timer: camelCase son
      * campos de ENTRADA del library, desconocidos en el wire. party/secrets/
-     * buttons no existen en el port (rpc.js tampoco los manda).
+     * buttons no existen acá (rpc.js tampoco los manda).
      */
     private static JsonObject toWireActivity(JsonObject input) {
         JsonObject wire = new JsonObject();

@@ -285,8 +285,8 @@ public final class Launch {
                 options.timeout);
         }
 
-        // el checkBundle del original mutaba los items a rutas absolutas; el port
-        // resuelve las listas antes de natives/checkFiles (Bundle los recibe full)
+        // el checkBundle del original mutaba los items a rutas absolutas; acá
+        // se resuelven las listas antes de natives/checkFiles (Bundle los recibe full)
         List<DownloadFile> resolvedLibraries = resolve(gameLibraries, options);
         List<DownloadFile> resolvedAssetsOther = resolve(gameAssetsOther, options);
         List<DownloadFile> resolvedAssets = resolve(gameAssets, options);

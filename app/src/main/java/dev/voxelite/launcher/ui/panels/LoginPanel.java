@@ -121,7 +121,7 @@ public final class LoginPanel implements Panel {
         offlineBox.getStyleClass().add("login-tabs-offline");
         loginOfflineTab.getChildren().add(offlineBox);
 
-        // pestaña extra del port: pegar el código de redirección (ver javadoc)
+        // pestaña extra: pegar el código de redirección (ver javadoc)
         loginCodeTab = new StackPane();
         msCodeInput = input("code", "code-page", "Codigo");
         connectCode = button("connect", "connect-code-page", "Confirmar");

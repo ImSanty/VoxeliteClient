@@ -97,7 +97,7 @@ public final class SplashWindow {
 
         // T5.10: fade-in del splash (index.js startAnimation): icon opacity
         // 0→1 en 0.3s a los 100ms; message/author/status 1.5s a los 600ms;
-        // barra 0.2s. El .translate (top 180→129) se omite: el port usa layout
+        // barra 0.2s. El .translate (top 180→129) se omite: esta UI usa layout
         // VBox centrado, no posicionamiento absoluto.
         icon.setOpacity(0);
         fade(icon, 300, 100);

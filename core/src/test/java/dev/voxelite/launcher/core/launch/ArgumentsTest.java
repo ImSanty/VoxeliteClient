@@ -215,8 +215,8 @@ class ArgumentsTest {
     @Test
     void classpathMismoBasenameDeDistintosGruposSobreviven() {
         // L9 verify del plan: el dedupe del original comparaba el basename
-        // contra rutas COMPLETAS → no-op; el port lo "arregló" deduplicando
-        // por basename y perdía libs legítimas. Dos libs con mismo basename
+        // contra rutas COMPLETAS → no-op; deduplicar por basename "arregla"
+        // eso pero pierde libs legítimas. Dos libs con mismo basename
         // de distintos grupos (rutas distintas) deben sobrevivir ambas.
         VersionJson json = json("""
             {"id":"1.20.5","type":"release","assets":"1.13",

@@ -26,7 +26,7 @@ import javafx.util.Duration;
  */
 public final class Motion {
 
-    /** Clases clicables del port que reciben motion; {@link Button} va por tipo. */
+    /** Clases clicables que reciben motion; {@link Button} va por tipo. */
     /* Las filas de cuenta (.account/.delete-profile) quedan fuera del lift:
        son items de lista que empiezan en el borde del viewport del scroll → el
        translateY(-4) del hover las recorta por arriba (cliping, reportado

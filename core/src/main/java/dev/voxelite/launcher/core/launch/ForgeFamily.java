@@ -83,7 +83,7 @@ abstract class ForgeFamily {
                 }.getType());
         } catch (Exception e) {
             // el original cae a assets/forge/forge-metadata.json, que no está
-            // empaquetado en este port (T3.8) → error
+            // empaquetado acá (T3.8) → error
             return new InstallerRes(null, null, null, null, false, e.getMessage());
         }
         List<String> allBuilds = metaDataList.get(ctx.version());
@@ -421,7 +421,7 @@ abstract class ForgeFamily {
                     }
                 }
 
-                // Paridad con el canal UI: el port emite download{start,end}
+                // Paridad con el canal UI: acá se emite download{start,end}
                 // por archivo desde el Downloader (CLAUDE.md); las libs del
                 // loader también deben aparecer en la consola/log.
                 @Override

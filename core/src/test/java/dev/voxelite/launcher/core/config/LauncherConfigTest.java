@@ -14,7 +14,7 @@ class LauncherConfigTest {
     void clientIdSeLeeDeLaLlaveRemota() {
         // A3: sin @SerializedName("client_id") Gson mapeaba por nombre de campo
         // y `client_id` del JSON nunca matcheaba `clientId` → quedaba null y el
-        // servidor no podía cambiar el client_id sin tocar el port (el original
+        // servidor no podía cambiar el client_id sin tocar el launcher (el original
         // Electron lee this.config.client_id — launcher.js:175).
         LauncherConfig cfg = GSON.fromJson(
             "{\"client_id\":\"abc123\",\"online\":true,\"maintenance\":false,"

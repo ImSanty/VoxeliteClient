@@ -277,7 +277,7 @@ TextField:focused, PasswordField:focused {
    text-transform/letter-spacing en código. */
 
 /* status server: card compacta dentro del play panel (rework v2; radio 12 y
-   tokens del port 2026-12-23: verde #0dd166, rojo #f25573) */
+   tokens 2026-12-23: verde #0dd166, rojo #f25573) */
 .status-server {
     -fx-background-color: -surface;
     -fx-background-radius: 12;
@@ -418,7 +418,7 @@ TextField:focused, PasswordField:focused {
 .play-btn { -fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; -fx-padding: 0 8; }
 
 /* selector de instancia (original: absolute right/top -3 sobre el botón, SIN
-   fondo, borde 3px element-color, font 1rem). El port lo trae en HBox dentro
+   fondo, borde 3px element-color, font 1rem). Acá va en HBox dentro
    del botón (ver HomePanel) → borde verde sin fondo sobre el verde. */
 .instance-select {
     -fx-background-color: transparent;
@@ -1283,7 +1283,7 @@ TextField:focused, PasswordField:focused {
     -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 24, 0, 0, 10);
 }
 /* rework v5: header (titulo + count), fase + velocidad, barra slim, chips de
-   meta y lista de archivos con dot de estado (mismo lenguaje verde del port). */
+   meta y lista de archivos con dot de estado (mismo lenguaje verde). */
 .dl-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
 .dl-count {
     -fx-font-size: 11px; -fx-font-weight: bold;
@@ -1529,8 +1529,8 @@ TextField:focused, PasswordField:focused {
     -fx-padding: 1 7;
 }
 
-/* Badges compactos (server/local, whitelist, status): lenguaje de pills del
-   port (tinte + borde de color + texto de color, radius 999), no chips flat. */
+/* Badges compactos (server/local, whitelist, status): lenguaje de pills
+   (tinte + borde de color + texto de color, radius 999), no chips flat. */
 .badge {
     -fx-font-size: 10px;
     -fx-font-weight: bold;

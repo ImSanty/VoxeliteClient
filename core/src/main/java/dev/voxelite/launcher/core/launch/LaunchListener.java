@@ -10,7 +10,7 @@ import dev.voxelite.launcher.core.launch.MinecraftModels.DownloadFile;
  *
  * En el original `close` emite la cadena `'Minecraft closed'`; aquí (y en
  * `home.js`) el consumidor usa el exit code. `download{start,end}` no se emite
- * en `minecraft-core` (canal vestigial del UI); el port lo emite desde el
+ * en `minecraft-core` (canal vestigial del UI); acá se emite desde el
  * `Downloader` por archivo, según CLAUDE.md.
  */
 public interface LaunchListener {

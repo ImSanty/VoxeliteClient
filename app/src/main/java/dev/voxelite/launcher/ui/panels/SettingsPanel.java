@@ -63,7 +63,7 @@ import static dev.voxelite.launcher.ui.panels.JsonUtil.str;
  * Cuentas/Launcher/Java/Créditos conservan el contenido y la semántica de
  * escritura (commit-on-blur/Enter, slider en release, worker `ctx.exec`).
  *
- * Desviaciones de port documentadas: (1) sin footer OK/Cancel — los cambios
+ * Desviaciones documentadas: (1) sin footer OK/Cancel — los cambios
  * siguen escribiendo al `.vdb` en vivo (Prism bufferiza hasta OK; nuestra
  * semántica ya está testeada y bufferizar arriesga perder cambios si el proceso
  * muere); (2) el `alert()` del original se muestra con el popup del shell

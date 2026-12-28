@@ -148,7 +148,7 @@ class MicrosoftAuthTest {
     @Test
     void errorXblEnFormaObjetoConservaErrorTypeYRefreshToken() {
         // A2: varios fallos XBL/XSTS vienen como {"error":{code,message}}; el
-        // getAsString() del port lanzaba UnsupportedOperationException → catch
+        // getAsString() lanzaba UnsupportedOperationException → catch
         // global → AuthError.network(null) (error de red genérico, refresh_token
         // perdido). El original (truthy check) aceptaba cualquier forma.
         FakeTransport t = new FakeTransport()

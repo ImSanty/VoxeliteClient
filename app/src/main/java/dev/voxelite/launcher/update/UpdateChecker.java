@@ -22,7 +22,7 @@ import dev.voxelite.launcher.core.net.Http;
  * `app-update.yml` (provider github, repo VoxeliteLauncher) y `app.isPackaged`
  * como guard: en dev NO se chequea (manda `update-not-available` directo).
  * Los releases de `ImSanty/VoxeliteLauncher` son artefactos NSIS del launcher
- * Electron — el port NO debe instalarlos. El port se compara contra SU propio
+ * Electron — este launcher NO debe instalarlos. Se compara contra SU propio
  * repo (`ImSanty/islauncher`), buscando el MSI de jpackage. El check es
  * no-fatal: 404, rate limit, red caída o parse roto → `null` (= sin
  * actualización, seguir al gate de config), nunca cierra el launcher.

@@ -193,9 +193,9 @@ public final class Arguments {
             } catch (Exception e) {
                 // L12: divergencia benigna INTENCIONAL (plan): el original
                 // aborta el launch si falta/corrompe el index de assets; el
-                // port lo traga y sigue — -Xdock:name/-Xdock:icon son
+                // acá lo traga y sigue — -Xdock:name/-Xdock:icon son
                 // cosméticos (dock de macOS) y abortar por eso empeoraría el
-                // port en vez de alinearlo.
+                // launcher en vez de alinearlo.
             }
         }
 
@@ -410,7 +410,7 @@ public final class Arguments {
         // L13: divergencia benigna INTENCIONAL (plan): el original
         // (Minecraft-Arguments.js:358) hacía `loaderJson ? loaderJson.mainClass :
         // versionJson.mainClass` — un loaderJson sin mainClass daba `undefined`
-        // y el launch fallaba sin causa; el port hace fallback al mainClass de
+        // y el launch fallaba sin causa; aquí hace fallback al mainClass de
         // la versión vanilla (más robusto en el edge raro).
         String mainClass = loaderJson != null && loaderJson.has("mainClass")
             ? loaderJson.get("mainClass").getAsString()
