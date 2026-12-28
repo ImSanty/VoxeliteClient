@@ -1,0 +1,1603 @@
+/*
+ * app.css — Fase 4 (funcional). Tokens volcados de theme.css del original
+ * (JavaFX no soporta var()): background #292929, color #f5f5f5,
+ * background-element #424242, background-transparent #2c2c2ccc,
+ * element-color #0dd166, red #e21212. La versión 1:1 (gradientes, glass,
+ * transiciones cubic-bezier, fuentes Icons/Social-icons) se hace en Fase 5 (T5.1/T5.2).
+ */
+
+.root {
+    -fx-font-family: "Segoe UI";
+    -fx-font-size: 13px;
+    -fx-text-fill: #f5f5f5;
+}
+
+Label {
+    -fx-text-fill: #f5f5f5;
+}
+
+/* T5.4: .background-layer sale de la lista transparente — su fill viene de
+   setBackground() (Theme.paint("background")) + foto + canvas overlay; el
+   CSS gana a setBackground() (sonda T5.4-B) y lo dejaba sin fondo. */
+.app-root, .panels, .panel, .home-body, .home-bottom,
+.play-elements, .progress-bar-container, .new-tab, .instances-List,
+.settings-body, .settings-content, .settings-page, .credits-list, .input-login, .login-options,
+.options, .info-starting-game, .header-text, .bbWrapper {
+    -fx-background-color: transparent;
+}
+
+/* ------------------------------------------------------------------ frame */
+
+.frame { -fx-background-color: transparent; }
+.dragbar { -fx-min-width: 0; -fx-pref-height: 22; }
+
+.button-frame {
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 14px;
+    -fx-padding: 6 10;
+    -fx-background-radius: 6;
+    -fx-cursor: hand;
+}
+.button-frame:hover { -fx-background-color: rgba(245, 245, 245, 0.12); }
+.icon-close:hover { -fx-background-color: #e21212; }
+.icon-minimize:hover, .icon-maximize:hover, .icon-restore-down:hover {
+    -fx-background-color: rgba(245, 245, 245, 0.12);
+}
+
+/* ----------------------------------------------------------------- iconos */
+
+/* T5.2: el original (font.css) asignaba las familias con @font-face +
+   :before. JavaFX no tiene ninguna de las dos: ui.Fonts.load() carga los ttf
+   (convertidos de woff2 con fonttools, name table renombrada a las familias
+   literales del original "Icons"/"Social-icons") y el glyph va directo en el
+   texto del Label; acá solo se asigna la familia. Las clases se enumeran
+   porque JavaFX CSS no tiene selectores de prefijo ([class^="icon-"]). */
+.icon-close, .icon-minimize, .icon-maximize, .icon-restore-down,
+.icon-account-add, .icon-account-delete, .icon-settings, .icon-monitor {
+    -fx-font-family: "Icons";
+}
+.icon-arrow { -fx-font-family: "Social-icons"; }
+
+/* ------------------------------------------------------------------ popup */
+
+/* Popups en ventana propia (2026-12-23): fuera .popup/.popup-tab (overlay +
+   card interna); la ventana es el recuadro (.dialog-window).
+   Redesign 2026-12-28: header con dot de acento + título, mensaje en card
+   -surface (texto neutro; el color del popup vive en el dot), footer con
+   código de error (izq) + OK inset-dark (der). */
+.popup-header { -fx-padding: 0 0 2 0; }
+.popup-dot {
+    -fx-min-width: 10;
+    -fx-min-height: 10;
+    -fx-max-width: 10;
+    -fx-max-height: 10;
+    -fx-background-radius: 5;
+}
+.popup-title {
+    -fx-font-size: 16px;
+    -fx-font-weight: bold; /* 600 */
+}
+
+.popup-content {
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #e8e8e8;
+    -fx-padding: 12 14;
+}
+
+/* Card: surface + radius + borde tenue; el overflow auto del original →
+   ScrollPane con scrollbar fina 5px y sin flechas. */
+/* Card con alto minimo fijo (pedido del usuario 2026-12-28): ocupa el espacio
+   de la ventana aunque el texto no lo rellene; el contenido largo scrollea
+   hasta el max-height (200) del codigo. */
+.popup-scroll {
+    -fx-min-height: 140;
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(245, 245, 245, 0.08);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+.popup-scroll > .viewport { -fx-background-color: transparent; }
+.popup-scroll .scroll-bar:vertical { -fx-pref-width: 5; }
+.popup-scroll .scroll-bar .increment-arrow,
+.popup-scroll .scroll-bar .decrement-arrow {
+    -fx-min-height: 0;
+    -fx-max-height: 0;
+    -fx-padding: 0;
+}
+.popup-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-background-radius: 3;
+}
+.popup-scroll .scroll-bar .track { -fx-background-color: transparent; }
+
+.popup-options {
+    -fx-padding: 14 0 0 0; /* margin-top 0.75rem */
+}
+
+.popup-code { -fx-font-size: 12px; -fx-text-fill: #9a9a9a; }
+
+/* OK inset-dark (lenguaje del import 2026-12-25): inset mas oscuro que el
+   fondo, hover lo aclara; ancho natural alineado a la derecha. */
+.popup-button {
+    -fx-background-color: #262626;
+    -fx-text-fill: #f5f5f5;
+    -fx-border-color: rgba(245, 245, 245, 0.15);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 13.5px;
+    -fx-font-weight: bold; /* 600 */
+    -fx-padding: 10 26;
+    -fx-cursor: hand;
+}
+.popup-button:hover { -fx-background-color: -surface-hover; }
+
+/* ----------------------------------------------------------------- import */
+
+/* Picker de importar (redesign 2026-12-25): cards de opción con chip verde +
+   nombre + hint. Los botones verdes planos pesaban demasiado en un dialog
+   pequeño; el inset oscuro con borde -border y hover -surface-hover replica el
+   lenguaje de las tiles (inset más oscuro que el fondo, hover lo aclara). El
+   lift/press lo engancha Motion vía la clase .import-option. */
+.import-title {
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f5f5f5;
+}
+.import-sub {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}
+.import-options { -fx-padding: 6 0 0 0; }
+.import-option {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 12 14;
+    -fx-alignment: center-left;
+    -fx-cursor: hand;
+}
+.import-option:hover { -fx-background-color: -surface-hover; }
+/* picker de icono anidado en una card del form: inset mas oscuro que la
+   card (campo, no card dentro de card). */
+.form-box .import-option { -fx-background-color: #262626; }
+.import-chip {
+    -fx-background-color: -element-color;
+    -fx-background-radius: 10;
+    -fx-min-width: 42;
+    -fx-min-height: 42;
+}
+.import-option-name {
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f5f5f5;
+}
+.import-option-hint {
+    -fx-font-size: 12px;
+    -fx-text-fill: -text-muted;
+}
+
+/* ------------------------------------------------------------------- login */
+
+/* inputs genéricos (settings/console); el login los sobreescribe con
+   .input-login TextField (mayor especificidad) */
+TextField, PasswordField {
+    -fx-background-color: #424242, #424242;
+    -fx-background-radius: 6;
+    -fx-text-fill: #f5f5f5;
+    -fx-prompt-text-fill: #8a8a8a;
+    -fx-padding: 8 12;
+    -fx-font-size: 13px;
+}
+TextField:focused, PasswordField:focused {
+    -fx-background-color: #0dd166, #424242;
+}
+
+/* Login en ventana propia (2026-12-23): la ventana ES la card → fuera el
+   recuadro interno (borde/radio/shadow/background del .login-tabs original);
+   el content solo se ajusta (padding + centrado) dentro de la ventana.
+   Uppercase del texto vive en código (LoginPanel.text). */
+
+.login-tabs {
+    -fx-padding: 40 48 36 48; /* 2.5rem 3rem 2.25rem */
+    -fx-alignment: center;
+}
+
+/* Login en ventana propia (2026-12-23): el root del scene del DialogWindow
+   lleva el surface para que no asome el fill blanco default del Scene. */
+.login-window-root { -fx-background-color: -surface; }
+
+/* La ventana abraza el content (USE_COMPUTED_SIZE) → los max-height que
+   compactaban la card dentro del panel estirado ya no aplican: la ventana
+   abraza la pestaña visible tal cual (con logo, la home crece). */
+
+
+.login-text {
+    -fx-font-size: 24px; /* 1.5rem */
+    -fx-font-weight: bold; /* 600 */
+}
+
+/* inputs: superficie solida sobre el tab; el inset shadow no existe en JavaFX → omitido */
+.input-login TextField {
+    -fx-background-color: -surface-hover;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-text-fill: #f5f5f5;
+    -fx-prompt-text-fill: rgba(255, 255, 255, 0.6);
+    -fx-padding: 12 18; /* 0.75rem 1.1rem */
+    -fx-font-size: 16px; /* 1rem */
+}
+.input-login TextField:focused {
+    -fx-border-color: rgba(255, 255, 255, 0.32);
+    -fx-effect: dropshadow(gaussian, rgba(114, 137, 218, 0.35), 6, 0, 0, 0);
+}
+
+.login-options {
+    -fx-padding: 8 0 0 0; /* margin-top 0.5rem */
+}
+
+.connect, .cancel {
+    -fx-background-radius: 14;
+    -fx-padding: 14 24; /* 0.85rem 1.5rem */
+    -fx-font-size: 16px; /* 1rem */
+    -fx-font-weight: bold; /* 600 */
+    -fx-min-width: 140;
+    -fx-cursor: hand;
+}
+
+.connect, .connect-home, .connect-offline, .connect-code-page {
+    -fx-background-color: #0dd166; /* aprox linear-gradient(145deg, #2edc68, var(--element-color)) */
+    -fx-text-fill: #091204;
+}
+.connect:hover, .connect-home:hover, .connect-offline:hover, .connect-code-page:hover {
+    -fx-background-color: #2edc68; /* aprox brightness(1.05) */
+}
+
+.cancel, .cancel-home, .cancel-offline, .cancel-code-page {
+    -fx-background-color: -surface;
+    -fx-text-fill: #f5f5f5;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+}
+.cancel:hover, .cancel-home:hover, .cancel-offline:hover, .cancel-code-page:hover {
+    -fx-background-color: -surface-hover;
+    -fx-border-color: rgba(245, 245, 245, 0.30);
+}
+
+/* -------------------------------------------------------------------- home */
+/* panels/home.css adaptado (1rem = 16px) + rework UI solid-dark: el glass
+   BLANCO del original (velo rgba sobre el fondo) se reemplaza por superficies
+   solidas (-surface/-surface-hover/-border); box-shadow → dropshadow;
+   text-transform/letter-spacing en código. */
+
+/* status server: card compacta dentro del play panel (rework v2; radio 12 y
+   tokens 2026-12-23: verde #0dd166, rojo #f25573) */
+.status-server {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 12 16;
+}
+.server-status-icon-box {
+    -fx-background-color: -surface-hover;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+.server-status-icon { -fx-pref-width: 36; -fx-pref-height: 36; }
+.server-status-name {
+    -fx-font-size: 15px;
+    -fx-font-weight: bold;
+}
+.server-status-text {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0dd166;
+}
+.server-status-text.offline {
+    -fx-text-fill: #f25573;
+}
+
+.status-player-count {
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 6 12;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+}
+.player-count { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.status-player-count.offline {
+    -fx-background-color: rgba(242, 85, 115, 0.15);
+    -fx-border-color: rgba(242, 85, 115, 0.4);
+}
+/* Estado neutro del status (transición entre instancias): gris, sin afirmar
+   online/offline ni número, hasta que el primer poll resuelve. */
+.server-status-text.neutral { -fx-text-fill: -text-muted; }
+.status-player-count.neutral {
+    -fx-background-color: rgba(245, 245, 245, 0.08);
+    -fx-border-color: rgba(245, 245, 245, 0.18);
+}
+
+/* novedades (rediseño 2026-12-23): cards compactas con fecha-tile de acento
+   verde + accordion (chevron colapsa el body); mismo lenguaje que los tiles
+   de credits y los headers de sección. */
+/* padding derecho: gap de las cards con el scrollbar (mismo patrón que
+   .settings-page) */
+.news-list { -fx-padding: 4 10 4 0; }
+.news-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 12 16;
+}
+.news-card.open { -fx-border-color: rgba(13, 209, 102, 0.45); }
+.news-header { -fx-cursor: hand; }
+.news-header:hover .news-title { -fx-text-fill: #2edc68; }
+.news-date-tile {
+    -fx-min-width: 42;
+    -fx-min-height: 42;
+    -fx-pref-width: 42;
+    -fx-pref-height: 42;
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-border-width: 1;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-alignment: center;
+}
+.news-day { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #0dd166; }
+.news-month { -fx-font-size: 9px; -fx-font-weight: bold; -fx-text-fill: rgba(245, 245, 245, 0.55); }
+.news-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.news-chevron { -fx-font-size: 11px; -fx-text-fill: -text-muted; }
+.news-body { -fx-font-size: 13px; -fx-text-fill: rgba(245, 245, 245, 0.8); }
+.news-author { -fx-font-size: 12px; -fx-text-fill: rgba(245, 245, 245, 0.55); }
+
+/* aviso de novedades en el strip inferior: pill clickeable con dot verde
+   (pulse al renderizar noticia nueva); abre el dialog al click. */
+.news-pill {
+    -fx-background-color: rgba(13, 209, 102, 0.10);
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-border-width: 1;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 5 14;
+    -fx-cursor: hand;
+}
+.news-pill:hover { -fx-border-color: rgba(13, 209, 102, 0.6); }
+.news-pill-title { -fx-font-size: 12px; -fx-font-weight: bold; -fx-text-fill: #0dd166; }
+.news-pill-text { -fx-font-size: 12px; -fx-text-fill: rgba(245, 245, 245, 0.75); }
+.news-dot { -fx-fill: #0dd166; }
+
+/* sidebar: barra solida horizontal abajo (player izq / play centro / gear der) */
+.sidebar {
+    -fx-background-color: -surface;
+    -fx-padding: 12 32; /* 0.75rem 2rem */
+    -fx-min-height: 95;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 18, 0, 0, 9);
+}
+.player-head {
+    -fx-background-color: -surface;
+    -fx-background-radius: 14;
+    -fx-border-color: -border;
+    -fx-border-radius: 14;
+    -fx-border-width: 1;
+    -fx-padding: 6 14; /* 0.35rem 0.9rem */
+    -fx-cursor: hand;
+}
+.player-head:hover {
+    -fx-border-color: rgba(245, 245, 245, 0.25);
+}
+.player-head-image { -fx-pref-width: 48; -fx-pref-height: 48; } /* 3rem */
+.player-head-name { -fx-font-size: 16px; } /* 1rem, sin bold (body 500) */
+
+.play-instance {
+    -fx-background-color: #0dd166; /* var(--element-color) */
+    -fx-border-color: #0dd166; /* border solid 3px element-color */
+    -fx-border-width: 3;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-min-height: 51; /* 3.2rem */
+    -fx-padding: 0 16;
+    -fx-cursor: hand;
+}
+.play-instance:hover { -fx-background-color: #0fbf70; }
+.play-btn { -fx-font-size: 32px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; -fx-padding: 0 8; }
+
+/* selector de instancia (original: absolute right/top -3 sobre el botón, SIN
+   fondo, borde 3px element-color, font 1rem). Acá va en HBox dentro
+   del botón (ver HomePanel) → borde verde sin fondo sobre el verde. */
+.instance-select {
+    -fx-background-color: transparent;
+    -fx-border-color: #0dd166;
+    -fx-border-width: 3;
+    -fx-border-radius: 8;
+    -fx-padding: 0 13; /* 0 0.8rem */
+    -fx-cursor: hand;
+}
+.instance-select-label { -fx-font-size: 16px; -fx-text-fill: #f5f5f5; }
+.icon-arrow { -fx-text-fill: #f5f5f5; -fx-font-size: 12px; }
+
+.settings-btn {
+    -fx-background-color: transparent;
+    -fx-text-fill: #0dd166;
+    -fx-font-size: 20px; /* rework v3: hamburguesa, no engranaje 48px */
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+.settings-btn:hover { -fx-text-fill: #2edc68; }
+
+/* progreso del lanzamiento: barra 26px con borde verde + texto centrado */
+.progress-bar-container { -fx-min-width: 352; -fx-max-width: 416; } /* 22rem / 26rem */
+.progress-bar { -fx-pref-height: 26; }
+.progress-bar .track {
+    -fx-background-color: #1a1a1a;
+    -fx-background-radius: 999;
+    -fx-border-color: #0dd166;
+    -fx-border-radius: 999;
+    -fx-border-width: 2;
+    -fx-pref-height: 26;
+}
+.progress-bar .bar {
+    -fx-background-color: #0dd166; /* aprox linear-gradient(90deg, #1ac707, element-color) */
+    -fx-background-radius: 999;
+}
+.progress-bar.progress-bar-active { -fx-effect: dropshadow(gaussian, rgba(26, 199, 7, 0.35), 6, 0, 0, 0); }
+.info-starting-game-text { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #ffffff; }
+
+.instances-title { -fx-font-size: 24px; -fx-font-weight: bold; } /* 1.5rem; uppercase en código */
+.close-popup {
+    -fx-background-color: -surface-hover;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-min-width: 36; -fx-min-height: 36;
+    -fx-max-width: 36; -fx-max-height: 36;
+    -fx-alignment: center;
+    -fx-font-size: 16px;
+    -fx-cursor: hand;
+}
+.close-popup:hover { -fx-border-color: rgba(245, 245, 245, 0.30); }
+
+.instance-elements {
+    -fx-background-color: -surface;
+    -fx-background-radius: 16;
+    -fx-border-color: -border;
+    -fx-border-radius: 16;
+    -fx-border-width: 1;
+    -fx-padding: 14 20; /* 0.9rem 1.25rem */
+    -fx-font-size: 16px; /* 1rem */
+    -fx-font-weight: bold; /* 600 */
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+.instance-elements:hover { -fx-background-color: -surface-hover; -fx-border-color: rgba(245, 245, 245, 0.30); }
+.active-instance {
+    -fx-background-color: #0dd166; /* aprox linear-gradient(145deg, #2edc68, element-color) */
+    -fx-text-fill: #091204;
+    -fx-border-color: transparent;
+}
+.active-instance Label { -fx-text-fill: #091204; }
+
+/* instancias locales en el popup (PLAN-INSTANCES Fase 6): secciones, badge y
+   acciones por fila */
+.instance-section {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #8a8a8a;
+    -fx-padding: 4 4 0 4;
+}
+.instance-row { -fx-alignment: center-left; }
+.instance-badge {
+    -fx-background-color: rgba(13, 209, 102, 0.18);
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(13, 209, 102, 0.45);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-text-fill: #0dd166;
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 10;
+}
+.instance-action {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 12px;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+}
+.instance-action:hover {
+    -fx-background-color: -surface-hover;
+    -fx-border-color: rgba(245, 245, 245, 0.30);
+}
+
+/* popups/form en ventana propia: la ventana ES el recuadro → base mas oscura
+   (-dark-color, como el resto del launcher); las cards internas van en
+   -surface; sin border/shadow internos. */
+.dialog-window {
+    -fx-background-color: -dark-color;
+    -fx-padding: 28 32;
+}
+
+/* form redesign (2026-12-22): labels muted 12px, divider entre campos y
+   opciones avanzadas, check-boxes del tema (modena las dejaba blancas) y
+   preview del icono elegido. */
+.form-label { -fx-font-size: 12px; -fx-text-fill: #9a9a9a; }
+.form-icon-preview {
+    -fx-background-color: #262626;
+    -fx-border-color: rgba(245, 245, 245, 0.15);
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 3;
+}
+.check-box { -fx-text-fill: #f5f5f5; -fx-font-size: 13px; -fx-cursor: hand; }
+.check-box .box {
+    -fx-background-color: #262626;
+    -fx-border-color: rgba(245, 245, 245, 0.25);
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+    -fx-border-width: 1;
+}
+.check-box:hover .box { -fx-border-color: rgba(245, 245, 245, 0.45); }
+.check-box:selected .box { -fx-background-color: #0dd166; -fx-border-color: #0dd166; }
+.check-box:selected .mark { -fx-background-color: #0d1f14; }
+
+/* form de instancia (redesign 2026-12-26): caja de seccion por tarjeta
+   (INSTANCIA / JAVA) en -surface, mas clara que el dialog — mismo lenguaje
+   que el resto del launcher (base oscura, cards claras). */
+.form-box {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 18 20;
+}
+/* inputs del form con mas cuerpo vertical (la ventana ya no lleva el titulo
+   grande redundante: el espacio libre va a los controles). */
+.form-box .text-field { -fx-padding: 10 16; }
+/* slot del selector de icono: glyph "+" muted mientras no hay imagen. */
+.form-icon-placeholder { -fx-text-fill: #8a8a8a; -fx-font-size: 18px; -fx-font-weight: bold; }
+/* validacion por field: borde rojo + mensaje bajo el control (sin popup). */
+.form-error { -fx-text-fill: #f25573; -fx-font-size: 12px; }
+.input-error { -fx-border-color: #f25573; -fx-border-width: 1; }
+.text-field.input-error { -fx-border-radius: 6; -fx-background-radius: 6; }
+.combo-box.input-error { -fx-border-radius: 8; }
+
+/* combos oscuros solidos (seleccion de version MC / loader / build) */
+.dark-combo {
+    -fx-background-color: #262626;
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(245, 245, 245, 0.10);
+    -fx-border-radius: 8;
+    -fx-border-width: 1;
+    -fx-font-size: 15px;
+    -fx-text-fill: #f5f5f5;
+    -fx-prompt-text-fill: #8a8a8a;
+}
+.dark-combo:hover {
+    -fx-background-color: #1f1f1f;
+    -fx-border-color: rgba(245, 245, 245, 0.22);
+}
+.dark-combo:focused { -fx-border-color: rgba(13, 209, 102, 0.55); }
+/* modena dejaba el arrow-button con su fondo claro → la flecha destacaba en
+   blanco; transparente para que el combo sea un solo bloque oscuro. */
+.dark-combo .arrow-button { -fx-background-color: transparent; -fx-padding: 0 10; }
+.dark-combo .list-cell { -fx-background-color: transparent; -fx-text-fill: #f5f5f5; }
+.dark-combo .arrow { -fx-background-color: #8a8a8a; }
+.dark-combo .text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f5f5f5;
+    -fx-prompt-text-fill: #8a8a8a;
+}
+/* el dropdown del combo es un popup: se estila con .combo-box-popup */
+/* el popup del combo es una ventana aparte (sin los tokens -surface del scene
+   root) → hex literal equivalente a -surface/-border */
+.combo-box-popup .list-view { -fx-background-color: #323232; -fx-border-color: rgba(245, 245, 245, 0.10); }
+.combo-box-popup .list-cell {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 15px;
+    -fx-padding: 6 12;
+}
+.dark-list .list-cell:hover { -fx-background-color: rgba(255, 255, 255, 0.10); }
+.dark-list .list-cell:selected {
+    -fx-background-color: rgba(13, 209, 102, 0.35);
+    -fx-text-fill: #f5f5f5;
+}
+
+/* ---------------------------------------------------------------- settings */
+
+/* Settings en ventana propia (PLAN-SETTINGS S.2/S.3): layout del PageDialog de
+   PrismLauncher adaptado al solid-dark de Voxelite — sidebar izquierda (filas
+   icono + label, activa con acento verde) + header con el nombre de la página +
+   páginas apiladas con group boxes. La ventana abraza el contenido
+   (DialogWindow USE_COMPUTED_SIZE) y el scroll acota las páginas altas
+   (Launcher tiene 5 boxes). JavaFX no tiene letter-spacing ni text-transform:
+   el uppercase va en código. */
+
+/* El root del scene del DialogWindow lleva el background del tema (el sidebar
+   y los boxes van en -surface → contraste sin recuadros extra). */
+.settings-window-root { -fx-background-color: -background; }
+
+.settings-nav {
+    -fx-pref-width: 220;
+    -fx-min-width: 220;
+    -fx-max-width: 220;
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 0 1 0 0;
+    -fx-padding: 18 14;
+    -fx-alignment: top-left;
+}
+.settings-nav-box { -fx-alignment: top-left; }
+
+/* Fila del sidebar: icono + label; activa = rail verde + tinte + label verde */
+.settings-nav-item {
+    -fx-pref-width: 192;
+    -fx-max-width: 192;
+    -fx-background-color: transparent;
+    -fx-background-radius: 10;
+    -fx-border-color: transparent;
+    -fx-border-width: 0 0 0 3;
+    -fx-border-radius: 4;
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 15px;
+    -fx-alignment: center-left;
+    -fx-graphic-text-gap: 12;
+    -fx-padding: 10 12;
+    -fx-cursor: hand;
+}
+.settings-nav-item:hover { -fx-background-color: -surface-hover; }
+.settings-nav-item.active {
+    -fx-background-color: rgba(13, 209, 102, 0.14);
+    -fx-border-color: #0dd166;
+    -fx-text-fill: #0dd166;
+}
+
+.settings-content {
+    -fx-background-color: transparent;
+    -fx-padding: 20 24;
+    -fx-alignment: top-left;
+}
+/* Header de página (eco del QLabel bold del PageDialog de Prism) */
+.settings-page-title {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #f5f5f5;
+}
+/* padding derecho: las cards/boxes quedan pegadas al scrollbar sin el gap
+   del original (reportado 2026-12-23) */
+.settings-page { -fx-alignment: top-left; -fx-padding: 0 10 0 0; }
+
+/* Scroll de las páginas: sin fondo, scrollbar fina (mismo patrón que popup-scroll) */
+.settings-scroll {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+/* Modena pinta el viewport con `-fx-background` (blanco) → se limpia igual
+   que en popup-scroll (ambas propiedades). */
+.settings-scroll > .viewport {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+.settings-scroll .scroll-bar:vertical { -fx-pref-width: 6; }
+.settings-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(245, 245, 245, 0.25);
+    -fx-background-radius: 3;
+}
+.settings-scroll .scroll-bar:vertical .track { -fx-background-color: transparent; }
+
+/* Título de group box (Prism): label chico muted sobre el box */
+.setting-group-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 4 0 0 2;
+}
+
+/* Group box: agrupa el texto descriptivo + la fila de control (ancho completo
+   de la columna — la ventana ya acota el contenido). */
+.settings-elements-box {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 16 20;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.35), 24, 0, 0, 8);
+}
+
+.setting-row { -fx-padding: 4 0; -fx-alignment: center-left; }
+.setting-text {
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 14px;
+    -fx-wrap-text: true;
+}
+
+/* botones de acción (verde): max-files-btn / size-btn / java-path-btn */
+.max-files-btn, .size-btn, .java-path-btn {
+    -fx-background-color: #0dd166;
+    -fx-text-fill: #f5f5f5; /* hereda var(--color) del original */
+    -fx-background-radius: 8;
+    -fx-cursor: hand;
+}
+.max-files-btn { -fx-background-radius: 6; -fx-padding: 6 16; } /* 0.35rem 1rem */
+.size-btn { -fx-padding: 5 16; } /* 0.3rem 1rem */
+.java-path-btn { -fx-padding: 5 32; } /* 0.3rem 2rem */
+.max-files-btn:hover, .size-btn:hover, .java-path-btn:hover { -fx-background-color: #2edc68; }
+
+/* grupos de opciones (console/rpc/close): solidos + active-* verde */
+.close-btn, .console-btn, .rpc-btn {
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 16px;
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 16; /* 1rem */
+    -fx-alignment: center;
+    -fx-cursor: hand;
+}
+.close-btn:hover, .console-btn:hover, .rpc-btn:hover { -fx-background-color: -surface-hover; }
+.active-close, .active-console, .active-rpc {
+    -fx-background-color: #0dd166; /* el texto hereda #f5f5f5, como el original */
+}
+
+/* Geometría unificada de los botones de la config (2026-12-23): mismo alto,
+   radio, padding y tipografía en todas las páginas; el color lo da la variante
+   (connect/active-* verde, cancel/console-btn solid). Va después de las reglas
+   individuales para pisar sus paddings/radios heredados del original. */
+.settings-btn {
+    -fx-min-height: 38;
+    -fx-padding: 0 18;
+    -fx-font-size: 14px;
+    -fx-font-weight: bold;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+    -fx-alignment: center;
+}
+
+/* inputs oscuros solidos (el original no cambia el fondo al focus) */
+.input-max-files, .input-resolution, .java-path-input-text, .input-java-args, .input-java-env {
+    -fx-background-color: #262626;
+    -fx-background-radius: 8;
+    -fx-text-fill: #f5f5f5;
+    -fx-prompt-text-fill: #8a8a8a;
+    -fx-padding: 8 16; /* 0.5rem 1rem */
+    -fx-font-size: 16px;
+}
+.input-max-files:focused, .input-resolution:focused, .java-path-input-text:focused, .input-java-args:focused, .input-java-env:focused {
+    -fx-background-color: #262626;
+}
+.input-max-files {
+    -fx-background-radius: 6;
+    -fx-pref-width: 64; /* 4rem; JavaFX no centra el texto del TextField */
+}
+.input-resolution {
+    -fx-pref-width: 96; /* 6rem */
+}
+/* java_args/java_env crecen (Hgrow) desde pref 0 para ocupar la fila entera. */
+.input-java-args, .input-java-env {
+    -fx-pref-width: 0;
+}
+.java-path-input-text { -fx-pref-width: 420; } /* 65% aprox */
+/* form de instancia: el campo java crece (Hgrow) desde pref 0; dos clases
+   ganan la especificidad al 420 compartido con settings. */
+.java-path-input-text.java-path-input-form { -fx-pref-width: 0; }
+.size-cross {
+    -fx-font-size: 20px;
+    -fx-font-weight: bold;
+    -fx-padding: 0 13; /* margin 0 0.8rem */
+}
+
+/* java tab */
+.java-path-txt { -fx-text-fill: #f5f5f5; -fx-font-size: 15px; }
+.ram-info-block { -fx-font-size: 14px; -fx-text-fill: #f5f5f5; }
+.slider-touch-right { -fx-text-fill: #0dd166; -fx-font-weight: bold; -fx-font-size: 12px; }
+
+.memory-slider { -fx-pref-width: 420; -fx-pref-height: 18; }
+.memory-slider .track {
+    -fx-background-color: #f5f5f5; /* slider-line blanca */
+    -fx-background-radius: 4;
+    -fx-pref-height: 4;
+}
+.memory-slider .thumb {
+    -fx-background-color: #0dd166;
+    -fx-background-radius: 4;
+    -fx-pref-width: 20;
+    -fx-pref-height: 10;
+}
+
+/* credits (rediseño 2026-12-23): tarjetas compactas con tile de marca
+   (glyphs del font SocialIcons) + nombre/descripción + handle + flecha. */
+.credits-list { -fx-padding: 12 0 0 0; }
+.credit-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 12 16;
+    -fx-alignment: center-left;
+}
+.credit-card-link { -fx-cursor: hand; }
+.credit-card-link:hover {
+    -fx-background-color: -surface-hover;
+    -fx-border-color: rgba(13, 209, 102, 0.5);
+}
+.credit-tile {
+    -fx-min-width: 40; -fx-min-height: 40;
+    -fx-pref-width: 40; -fx-pref-height: 40;
+    -fx-background-radius: 10;
+    -fx-alignment: center;
+}
+.credit-tile-github { -fx-background-color: #f5f5f5; }
+.credit-tile-youtube { -fx-background-color: #ff0000; }
+.credit-tile-discord { -fx-background-color: #5865f2; }
+.credit-symbol { -fx-font-family: "Social-icons"; -fx-font-size: 17px; }
+.credit-tile-github .credit-symbol { -fx-text-fill: #24292f; }
+.credit-tile-youtube .credit-symbol { -fx-text-fill: #f5f5f5; }
+.credit-tile-discord .credit-symbol { -fx-text-fill: #f5f5f5; }
+.credit-name { -fx-text-fill: #f5f5f5; -fx-font-size: 15px; -fx-font-weight: bold; }
+.credit-desc { -fx-text-fill: rgba(245, 245, 245, 0.65); -fx-font-size: 13px; }
+.credit-handle { -fx-text-fill: rgba(245, 245, 245, 0.8); -fx-font-size: 13px; }
+.credit-arrow { -fx-text-fill: #0dd166; -fx-font-size: 15px; }
+
+/* Hero de identidad (página "Acerca de esta app", 2026-12-23): card surface
+   + logo a sangre + chip de versión real solid. Mismo lenguaje que las
+   credit cards (surface/border radius 12, flecha verde). */
+.about-card {
+    -fx-background-color: -surface;
+    -fx-background-radius: 12;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+    -fx-padding: 16 20;
+    -fx-alignment: center-left;
+}
+/* El logo va a sangre (sin tile verde, pedido usuario 2026-12-26): el
+   ImageView llena el contenedor 56. */
+.about-tile {
+    -fx-min-width: 56; -fx-min-height: 56;
+    -fx-pref-width: 56; -fx-pref-height: 56;
+    -fx-max-width: 56; -fx-max-height: 56;
+    -fx-alignment: center;
+}
+.about-name { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.about-version {
+    -fx-font-size: 11px; -fx-font-weight: bold;
+    -fx-text-fill: #0d1f14;
+    -fx-background-color: -element-color;
+    -fx-background-radius: 8;
+    -fx-padding: 2 8;
+}
+/* meta-grid de la build en ejecución: key muted + valor claro (2 columnas). */
+.about-meta { -fx-padding: 2 0 0 0; }
+.about-key { -fx-font-size: 12px; -fx-text-fill: -text-muted; }
+.about-val { -fx-font-size: 12px; -fx-text-fill: rgba(245, 245, 245, 0.85); }
+
+/* ---------------------------------------------------------------- accounts */
+
+/* Lista de cuentas (rediseño 2026-12-23, AccountListPage de Prism): filas de
+   ancho completo (head 48 + nombre/uuid + badge de tipo + chip "Predeterminada"
+   + delete). Selección = borde 2px verde + chip visible; hover aclara borde y
+   fondo. Delete 44x44 con glyph rojo #ff2c2c. */
+
+.accounts-list { -fx-background-color: transparent; }
+
+.account {
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 10 14;
+    -fx-alignment: center-left;
+    -fx-cursor: hand;
+}
+.account:hover {
+    -fx-background-color: -surface-hover;
+    -fx-border-color: rgba(245, 245, 245, 0.25);
+}
+/* (0,2,0) + posterior a .account:hover → la selección conserva el borde verde
+   incluso en hover (con .account-select solo, el hover gris la pisaba) */
+.account.account-select {
+    -fx-border-color: #0dd166;
+    -fx-border-width: 2;
+}
+
+.profile-image { -fx-pref-width: 48; -fx-pref-height: 48; -fx-background-radius: 8; }
+.profile-name { -fx-font-size: 15px; -fx-font-weight: bold; }
+.profile-uuid { -fx-text-fill: rgba(245, 245, 245, 0.5); -fx-font-size: 12px; }
+.profile-infos { -fx-background-color: transparent; }
+
+/* badge del tipo de cuenta (Microsoft/Offline): chip muted */
+.account-type {
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(245, 245, 245, 0.7);
+    -fx-padding: 3 10;
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+}
+/* chip de cuenta predeterminada (visible solo en la fila seleccionada) */
+.account-default-chip {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0dd166;
+    -fx-padding: 3 10;
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-background-radius: 10;
+}
+
+.delete-profile {
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-min-width: 40; -fx-min-height: 40;
+    -fx-pref-width: 40; -fx-pref-height: 40;
+    -fx-alignment: center;
+    -fx-font-size: 20px;
+    -fx-text-fill: #ff2c2c;
+    -fx-cursor: hand;
+}
+.delete-profile:hover { -fx-background-color: rgba(255, 44, 44, 0.12); }
+
+/* ------------------------------------------------------------------ splash */
+
+.splash-root { -fx-background-color: #292929; }
+.splash-box { -fx-padding: 20; -fx-alignment: center; }
+.splash-message { -fx-font-size: 18px; -fx-font-weight: bold; }
+.splash-author { -fx-text-fill: #8a8a8a; -fx-font-size: 12px; }
+.splash-status { -fx-text-fill: #b6b6b6; -fx-font-size: 13px; -fx-min-width: 340; }
+/* .progress del index.css original: 189x10, track var(--background) + borde
+   1px element-color radius 10, value element-color radius 10 */
+.splash-bar { -fx-pref-width: 189; -fx-pref-height: 10; }
+.splash-bar .bar {
+    -fx-background-color: #0dd166;
+    -fx-background-radius: 10;
+    -fx-min-height: 10;
+    -fx-pref-height: 10;
+}
+.splash-bar .track {
+    -fx-background-color: #292929;
+    -fx-background-radius: 10;
+    -fx-border-color: #0dd166;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-pref-height: 10;
+}
+
+/* ----------------------------------------------------------------- console */
+
+/* Rediseño consola (2026-12-26, pedido usuario): flat-dark alineado al
+   launcher principal (-dark-color base, -surface header, field #262626, verde
+   #0dd166) reemplaza la paleta azul/cian del original; el drag-strip
+   decorativo se elimina (la barra nativa gestiona el drag). Header = dot de
+   fase + título/label + meta chips + acciones; toolbar = búsqueda + chips de
+   nivel + auto-scroll; log = card inset #1e1e1e en JetBrains Mono; footer =
+   contadores. UI en Segoe UI; ui.Fonts.loadConsoleFonts solo carga JetBrains
+   Mono. */
+
+.console-root { -fx-background-color: -dark-color; }
+
+/* header band */
+.console-header {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 0 0 1 0;
+    -fx-padding: 12 16;
+    -fx-alignment: center-left;
+}
+.console-title-strong { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.console-status-text { -fx-font-size: 12px; -fx-text-fill: -text-muted; }
+.console-indicator {
+    -fx-min-width: 10; -fx-min-height: 10;
+    -fx-pref-width: 10; -fx-pref-height: 10;
+    -fx-max-width: 10; -fx-max-height: 10;
+    -fx-background-color: #98a0ad; /* idle; syncState lo sobreescribe inline */
+    -fx-background-radius: 999;
+}
+
+/* icon-buttons copy/clear en el header */
+.console-actions { -fx-alignment: center; }
+.console-toolbar-btn {
+    -fx-min-width: 32; -fx-min-height: 32;
+    -fx-pref-width: 32; -fx-pref-height: 32;
+    -fx-max-width: 32; -fx-max-height: 32;
+    -fx-background-color: rgba(245, 245, 245, 0.06);
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+.console-toolbar-btn:hover { -fx-background-color: rgba(245, 245, 245, 0.12); }
+.console-icon {
+    -fx-min-width: 14; -fx-min-height: 14;
+    -fx-pref-width: 14; -fx-pref-height: 14;
+}
+.console-icon-copy {
+    -fx-stroke: #f5f5f5;
+    -fx-stroke-width: 2;
+    -fx-stroke-line-join: round;
+    -fx-fill: transparent;
+}
+
+/* meta chips del header (chip entero oculto si el valor viene vacío) */
+.console-meta { -fx-alignment: center-left; }
+.console-chip {
+    -fx-background-color: rgba(245, 245, 245, 0.06);
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 4 10;
+    -fx-font-size: 12px;
+    -fx-alignment: center-left;
+}
+.console-chip-muted { -fx-text-fill: rgba(245, 245, 245, 0.55); }
+.console-chip-value { -fx-text-fill: #f5f5f5; }
+
+/* toolbar band: búsqueda | chips de nivel | auto-scroll */
+.console-toolbar {
+    -fx-padding: 10 16;
+    -fx-border-color: -border;
+    -fx-border-width: 0 0 1 0;
+    -fx-alignment: center-left;
+}
+.console-filter {
+    -fx-font-size: 12.5px;
+    -fx-background-color: #262626;
+    -fx-text-fill: #f5f5f5;
+    -fx-prompt-text-fill: rgba(245, 245, 245, 0.45);
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-border-width: 1;
+    -fx-padding: 6 10;
+}
+
+/* chips de nivel (toggle): punto de color + nombre + contador */
+.console-lvl {
+    -fx-background-color: rgba(245, 245, 245, 0.05);
+    -fx-border-color: rgba(245, 245, 245, 0.12);
+    -fx-border-width: 1;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-padding: 5 10;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+.console-lvl:hover { -fx-background-color: rgba(245, 245, 245, 0.10); }
+.console-lvl.off { -fx-opacity: 0.45; }
+.console-lvl-name { -fx-font-size: 11.5px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.console-lvl-count { -fx-font-size: 10.5px; -fx-font-weight: bold; -fx-text-fill: rgba(245, 245, 245, 0.65); }
+.console-lvl-dot {
+    -fx-min-width: 6; -fx-min-height: 6;
+    -fx-pref-width: 6; -fx-pref-height: 6;
+    -fx-max-width: 6; -fx-max-height: 6;
+    -fx-background-radius: 999;
+}
+.console-lvl-dot.status { -fx-background-color: #0dd166; }
+.console-lvl-dot.info { -fx-background-color: #e8e8e8; }
+.console-lvl-dot.stdout { -fx-background-color: #8fb8d0; }
+.console-lvl-dot.warn { -fx-background-color: #ffd65f; }
+.console-lvl-dot.error { -fx-background-color: #f25573; }
+/* tinte "on" por nivel (off = opacidad 0.45 sobre el base) */
+.console-lvl.status.on { -fx-background-color: rgba(13, 209, 102, 0.14); -fx-border-color: rgba(13, 209, 102, 0.45); }
+.console-lvl.info.on { -fx-background-color: rgba(245, 245, 245, 0.12); -fx-border-color: rgba(245, 245, 245, 0.30); }
+.console-lvl.stdout.on { -fx-background-color: rgba(143, 184, 208, 0.14); -fx-border-color: rgba(143, 184, 208, 0.40); }
+.console-lvl.warn.on { -fx-background-color: rgba(255, 214, 95, 0.12); -fx-border-color: rgba(255, 214, 95, 0.40); }
+.console-lvl.error.on { -fx-background-color: rgba(242, 85, 115, 0.14); -fx-border-color: rgba(242, 85, 115, 0.45); }
+
+/* auto-scroll (32px, verde cuando activo) */
+.console-auto {
+    -fx-min-width: 32; -fx-min-height: 32;
+    -fx-pref-width: 32; -fx-pref-height: 32;
+    -fx-max-width: 32; -fx-max-height: 32;
+    -fx-background-color: rgba(245, 245, 245, 0.06);
+    -fx-background-radius: 10;
+    -fx-border-color: -border;
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
+    -fx-cursor: hand;
+    -fx-alignment: center;
+}
+.console-auto:hover { -fx-background-color: rgba(245, 245, 245, 0.12); }
+.console-auto-line { -fx-stroke: #f5f5f5; -fx-stroke-width: 2; }
+.console-auto.on { -fx-background-color: rgba(13, 209, 102, 0.14); -fx-border-color: rgba(13, 209, 102, 0.45); }
+.console-auto.on .console-auto-line { -fx-stroke: #0dd166; }
+
+/* log: card inset #1e1e1e, JetBrains Mono, time+badge+message */
+.console-scroll {
+    -fx-background-color: #1e1e1e;
+    -fx-background: #1e1e1e;
+    -fx-border-color: -border;
+    -fx-border-radius: 12;
+    -fx-border-width: 1;
+}
+.console-scroll > .viewport { -fx-background-color: transparent; }
+.console-log { -fx-font-family: "JetBrains Mono"; -fx-padding: 6 8; }
+.console-line {
+    -fx-font-family: "JetBrains Mono";
+    -fx-font-size: 12.5px;
+    -fx-padding: 4 6;
+    -fx-border-color: rgba(245, 245, 245, 0.05);
+    -fx-border-width: 0 0 1 0; /* :not(:last-child) → todas (JavaFX no lo tiene) */
+}
+.console-line:hover { -fx-background-color: rgba(255, 255, 255, 0.03); }
+.console-time {
+    -fx-min-width: 84; -fx-pref-width: 84;
+    -fx-font-size: 11px;
+    -fx-text-fill: rgba(245, 245, 245, 0.45);
+}
+.console-source {
+    -fx-min-width: 96; -fx-pref-width: 96;
+    -fx-font-size: 10px; -fx-font-weight: bold;
+    -fx-text-fill: rgba(245, 245, 245, 0.75);
+}
+.console-message { -fx-text-fill: #e8e8e8; }
+/* message + source badge coloreados por nivel (stdout muted: menos ruido) */
+.console-line-status .console-source, .console-line-status .console-message { -fx-text-fill: #0dd166; }
+.console-line-stdout .console-source { -fx-text-fill: #8fb8d0; }
+.console-line-stdout .console-message { -fx-text-fill: #b7cdd9; }
+.console-line-warn .console-source, .console-line-warn .console-message { -fx-text-fill: #ffd65f; }
+.console-line-error .console-source, .console-line-error .console-message { -fx-text-fill: #f25573; }
+
+/* scrollbar del log: 10px, thumb pill (el .content-scroll del main queda
+   transparente como antes; T5.11/T5.12: el ancho del ScrollBar no se controla
+   por CSS → la vbar del news se oculta con setVbarPolicy(NEVER) en código) */
+.console-scroll .scroll-bar:vertical { -fx-pref-width: 10; }
+.console-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.25);
+    -fx-background-radius: 999;
+}
+.console-scroll .scroll-bar:vertical .track { -fx-background-color: transparent; }
+.content-scroll {
+    -fx-background-color: transparent;
+    -fx-background: transparent;
+}
+.content-scroll > .viewport { -fx-background-color: transparent; }
+
+/* footer: contadores + atajos */
+.console-footer { -fx-padding: 6 16; -fx-alignment: center-left; }
+.console-footer-text { -fx-font-size: 11px; -fx-text-fill: -text-muted; }
+.console-footer-hint { -fx-font-size: 10px; -fx-text-fill: rgba(245, 245, 245, 0.35); }
+
+/* ----------------------------------------------------------------- common */
+
+.scroll-bar:vertical, .scroll-bar:horizontal {
+    -fx-background-color: transparent;
+}
+.scroll-bar:vertical .thumb, .scroll-bar:horizontal .thumb {
+    -fx-background-color: #424242;
+    -fx-background-radius: 4;
+}
+.scroll-bar:vertical .track, .scroll-bar:horizontal .track,
+.scroll-bar:vertical .background, .scroll-bar:horizontal .background {
+    -fx-background-color: transparent;
+}
+.scroll-bar:vertical .arrow-button, .scroll-bar:horizontal .arrow-button {
+    -fx-background-color: transparent;
+    -fx-padding: 0;
+}
+.scroll-bar:vertical .arrow-button .arrow, .scroll-bar:horizontal .arrow-button .arrow {
+    -fx-opacity: 0;
+}
+
+/* ================================================= UI rewrite (PLAN-UI, op A)
+   Superficies flat para el main UI. Los tokens -surface/-surface-hover/-border/
+   -text-muted vienen de base.css (GENERADO desde theme.json). El glass se
+   conserva solo en overlays (.popup, login card, splash); el main es flat-dark
+   para densidad y RAM (JavaFX no tiene backdrop-filter). */
+
+.surface {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 10;
+    -fx-border-radius: 10;
+}
+.surface-hover:hover { -fx-background-color: -surface-hover; }
+
+/* Toolbar superior: acciones globales (Nueva instancia, Importar, Cuentas,
+   Settings, Update). Horizontal, sin fondo propio (hereda el panel). */
+.toolbar {
+    -fx-padding: 8 12;
+    -fx-spacing: 6;
+    -fx-alignment: center-left;
+}
+.toolbar-button {
+    -fx-text-fill: #f5f5f5;
+    -fx-font-size: 13px;
+    -fx-padding: 6 12;
+    -fx-background-color: rgba(245, 245, 245, 0.06);
+    -fx-background-radius: 8;
+    -fx-border-color: rgba(245, 245, 245, 0.10);
+    -fx-border-radius: 8;
+    -fx-cursor: hand;
+}
+.toolbar-button:hover {
+    -fx-background-color: rgba(245, 245, 245, 0.12);
+    -fx-border-color: rgba(245, 245, 245, 0.18);
+}
+.toolbar-button.primary {
+    -fx-background-color: -element-color;
+    -fx-border-color: transparent;
+    -fx-text-fill: #0d1f14;
+    -fx-font-weight: bold;
+}
+.toolbar-button.primary:hover { -fx-background-color: #2edc68; }
+/* el glyph "+" del primary hereda el fill oscuro del texto */
+.toolbar-button.primary .icon-account-add { -fx-text-fill: #0d1f14; }
+
+/* Iconos de toolbar derecha (rework v4): campana de novedades + circulo de
+   descargas (estilo Modrinth) que abre el flyout de estado/porcentaje. */
+.icon-circle {
+    -fx-background-color: transparent;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-border-radius: 999;
+    -fx-background-radius: 999;
+    -fx-padding: 4 10;
+    -fx-font-size: 14px;
+    -fx-text-fill: #f5f5f5;
+}
+.icon-circle:hover { -fx-background-color: rgba(245, 245, 245, 0.10); }
+.dl-pop {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 14;
+    -fx-border-radius: 14;
+    -fx-padding: 18;
+    -fx-min-width: 320;
+    /* el StackPane padre estira los hijos sin max → el flyout tapaba la ventana;
+       el alto lo pone el código (max=pref → la card sigue al contenido). */
+    -fx-max-width: 520;
+    -fx-effect: dropshadow(gaussian, rgba(0, 0, 0, 0.5), 24, 0, 0, 10);
+}
+/* rework v5: header (titulo + count), fase + velocidad, barra slim, chips de
+   meta y lista de archivos con dot de estado (mismo lenguaje verde). */
+.dl-title { -fx-font-size: 15px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.dl-count {
+    -fx-font-size: 11px; -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+    -fx-background-color: rgba(245, 245, 245, 0.08);
+    -fx-background-radius: 999;
+    -fx-padding: 2 9;
+}
+.dl-phase { -fx-font-size: 16px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.dl-phase.done { -fx-text-fill: #0dd166; }
+.dl-phase.idle { -fx-font-size: 14px; -fx-font-weight: normal; -fx-text-fill: -text-muted; }
+.dl-speed { -fx-font-size: 12px; -fx-text-fill: -text-muted; }
+/* barra slim (mismo verde que la del overlay de launch, 10px sin borde) */
+.dl-progress { -fx-pref-height: 10; -fx-max-height: 10; }
+.dl-progress .track {
+    -fx-background-color: rgba(245, 245, 245, 0.10);
+    -fx-background-radius: 999;
+    -fx-pref-height: 10;
+}
+.dl-progress .bar {
+    -fx-background-color: #0dd166;
+    -fx-background-radius: 999;
+    -fx-pref-height: 10;
+}
+.dl-chip {
+    -fx-font-size: 11px; -fx-font-weight: bold;
+    -fx-text-fill: rgba(245, 245, 245, 0.75);
+    -fx-background-color: rgba(245, 245, 245, 0.08);
+    -fx-background-radius: 999;
+    -fx-padding: 3 10;
+}
+/* Línea 1px entre secciones (grupo de instancias, bajo el toolbar, flyout):
+   mismo -border que la línea vertical del rail (feedback 2026-12-25: las
+   horizontales estaban más claras; todas igual, apenas por encima del fondo). */
+.section-divider { -fx-min-height: 1; -fx-max-height: 1; -fx-background-color: -border; }
+.dl-row { -fx-padding: 3 6; -fx-background-radius: 6; }
+.dl-row:hover { -fx-background-color: rgba(245, 245, 245, 0.05); }
+.dl-log-label { -fx-font-size: 13px; -fx-text-fill: -text-muted; }
+.dl-log-state { -fx-font-size: 12px; -fx-text-fill: -text-muted; }
+.dl-log-state.done { -fx-text-fill: #0dd166; }
+.dl-log-state.ok { -fx-text-fill: rgba(13, 209, 102, 0.65); }
+.dl-log-state.active { -fx-text-fill: rgba(13, 209, 102, 0.85); }
+.dl-dot { -fx-fill: -text-muted; }
+.dl-dot.done { -fx-fill: #0dd166; }
+.dl-dot.active { -fx-fill: rgba(13, 209, 102, 0.55); }
+.dl-dot.error { -fx-fill: #f25573; }
+/* header de categoria del log (importacion): mismo muted que los labels,
+   mas chico y en bold para separar el grupo de las filas. */
+.dl-group {
+    -fx-font-size: 11px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+    -fx-padding: 8 6 2 6;
+}
+.dl-log-state.error { -fx-text-fill: #f25573; }
+.dl-scroll .scroll-bar:vertical { -fx-pref-width: 10; }
+.dl-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.28);
+    -fx-background-radius: 999;
+}
+.dl-scroll .scroll-bar:vertical .track { -fx-background-color: transparent; }
+
+/* Play panel derecho (rework v2): selección + CTA grande + status + acciones.
+   Columna fija con borde izquierdo; las cards internas son -surface. */
+.play-panel {
+    -fx-padding: 16;
+    -fx-spacing: 12;
+    -fx-min-width: 320;
+    -fx-pref-width: 320;
+    -fx-max-width: 320;
+    -fx-border-color: -border;
+    -fx-border-width: 0 0 0 1;
+}
+.play-selected {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 12;
+}
+/* selección presente: la card mantiene el mismo color/borde que el resto
+   (pedido usuario 2026-12-26: sin tinte verde); la selección se ve en el
+   grid de tiles (borde + círculo) y en el nombre/badge del panel. */
+.play-selected-icon { -fx-min-width: 56; -fx-min-height: 56; }
+.play-selected-name { -fx-font-size: 17px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.play-selected-sub { -fx-font-size: 12px; -fx-text-fill: -text-muted; }
+
+/* CTA de launch: botón real, verde, alto — el elemento más visible del home
+   (feedback: "JUGAR era solo una label, poco intuitiva para nuevos jugadores"). */
+.play-cta {
+    -fx-background-color: -element-color;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-min-height: 64;
+    -fx-background-radius: 14;
+    -fx-cursor: hand;
+}
+.play-cta:hover { -fx-background-color: #2edc68; }
+.play-cta:disabled { -fx-opacity: 0.45; -fx-effect: none; }
+/* estados del CTA como Modrinth: Starting (verde apagado, sin icono) y
+   Stop (rosa con cuadrado, cierra el juego) */
+.play-cta-starting {
+    -fx-background-color: #26a65b;
+    /* texto claro en los 3 estados del CTA (pedido del usuario: color claro
+       unificado + labels en mayusculas). */
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-min-height: 64;
+    -fx-background-radius: 14;
+    -fx-cursor: default;
+}
+.play-cta-stop {
+    -fx-background-color: #f25573;
+    -fx-text-fill: #ffffff;
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-min-height: 64;
+    -fx-background-radius: 14;
+    -fx-cursor: hand;
+}
+.play-cta-stop:hover { -fx-background-color: #f77c93; }
+
+/* Context menu oscuro (rework v4): modena es claro y rompe el tema; el menú
+   de la tile (click derecho) lleva iconos SVG en los MenuItem. */
+.context-menu {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 6;
+}
+.menu-item {
+    -fx-text-fill: #f5f5f5;
+    -fx-background-color: transparent;
+    -fx-background-radius: 8;
+    -fx-padding: 6 10;
+}
+/* modena pinta el label del item en negro (tema claro) → sobre fondo oscuro
+   el texto quedaba invisible; el fill va en el label, no solo en el item. */
+.menu-item .label { -fx-text-fill: #f5f5f5; }
+.menu-item:focused { -fx-background-color: -surface-hover; }
+.menu-item:focused .label { -fx-text-fill: #f5f5f5; }
+/* item destructivo del menu (Eliminar): boton completo rojo como el STOP
+   (#f25573) con icono + texto blancos (feedback 2026-12-26). El fill del
+   label va en .label tambien (modena lo pinta encima del item). */
+.menu-item.danger {
+    -fx-background-color: #f25573;
+    -fx-background-radius: 8;
+}
+.menu-item.danger .label { -fx-text-fill: #ffffff; }
+.menu-item.danger:focused { -fx-background-color: #f77c93; }
+.menu-item.danger:focused .label { -fx-text-fill: #ffffff; }
+/* item Jugar del menu: boton completo verde como el CTA JUGAR
+   (-element-color, hover #2edc68) con icono + texto blancos. */
+.menu-item.menu-play {
+    -fx-background-color: -element-color;
+    -fx-background-radius: 8;
+}
+.menu-item.menu-play .label { -fx-text-fill: #ffffff; }
+.menu-item.menu-play:focused { -fx-background-color: #2edc68; }
+.menu-item.menu-play:focused .label { -fx-text-fill: #ffffff; }
+
+/* Strip inferior: ticker de novedades + status bar. */
+.status-strip {
+    -fx-padding: 8 16;
+    -fx-spacing: 12;
+    -fx-alignment: center-left;
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1 0 0 0;
+}
+.status-strip .text-muted { -fx-text-fill: -text-muted; }
+
+/* Instance view: grid de tiles (icono + nombre) con secciones colapsables. */
+/* Tiles estilo Modrinth (rework v4): card oscura + icono grande + círculo de
+   selección + chip de play; nombre y subtítulo debajo. */
+.tile {
+    -fx-padding: 4;
+    -fx-spacing: 6;
+    -fx-background-color: transparent;
+    -fx-cursor: hand;
+}
+.tile-card {
+    -fx-background-color: #232323;
+    -fx-background-radius: 16;
+    -fx-border-color: transparent;
+    -fx-border-width: 1;
+    -fx-border-radius: 16;
+    -fx-padding: 12;
+    -fx-min-width: 112;
+    -fx-min-height: 112;
+}
+/* hover = -surface-hover (#3a3a3a), el mismo color de hover de las demás cards
+   (feedback 2026-12-25: #2a2a2a ≈ el background y la card parecía invisible). */
+.tile:hover .tile-card { -fx-background-color: -surface-hover; }
+.tile.active .tile-card { -fx-border-color: -element-color; }
+.tile-sel { -fx-fill: transparent; -fx-stroke: rgba(245, 245, 245, 0.45); -fx-stroke-width: 1.5; }
+.tile-sel.on { -fx-fill: -element-color; -fx-stroke: -element-color; }
+.tile-play-bg { -fx-fill: -element-color; }
+/* spinner del estado loading: arco ~2/3 de circunferencia que rota */
+.tile-loading-ring {
+    -fx-fill: transparent;
+    -fx-stroke: #26a65b;
+    -fx-stroke-width: 3;
+    -fx-stroke-dash-array: 46 23;
+    -fx-stroke-line-cap: round;
+}
+.tile-play-bg-stop { -fx-fill: #f25573; }
+.tile-play:hover .tile-play-bg { -fx-fill: #2edc68; }
+.tile-play:hover .tile-play-bg-stop { -fx-fill: #f77c93; }
+.tile-name { -fx-font-size: 13px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.tile-sub { -fx-font-size: 11px; -fx-text-fill: -text-muted; }
+.tile-flow { -fx-padding: 4 0; }
+.instance-section-box { -fx-padding: 4 0; }
+/* Gap izquierdo de la columna de tiles (feedback 2026-12-25: quedaban pegadas
+   al borde de la ventana; 12px las alinea con el toolbar de arriba). */
+.instance-area { -fx-padding: 0 0 0 12; }
+
+/* Group headers de sección (Servidor / Local): chevron + titulo + chip de
+   count verde; colapsan al click. */
+.section-header {
+    -fx-padding: 6 4;
+    -fx-cursor: hand;
+}
+.section-header:hover .section-title { -fx-text-fill: #f5f5f5; }
+.section-header:hover .section-chevron { -fx-text-fill: #f5f5f5; }
+.section-chevron { -fx-font-size: 11px; -fx-text-fill: -text-muted; }
+.section-title {
+    -fx-font-size: 12px;
+    -fx-font-weight: bold;
+    -fx-text-fill: -text-muted;
+}
+.section-count {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-text-fill: #0d1f14;
+    -fx-background-color: -element-color;
+    -fx-background-radius: 10;
+    -fx-padding: 1 7;
+}
+
+/* Badges compactos (server/local, whitelist, status): lenguaje de pills
+   (tinte + borde de color + texto de color, radius 999), no chips flat. */
+.badge {
+    -fx-font-size: 10px;
+    -fx-font-weight: bold;
+    -fx-padding: 3 8;
+    -fx-background-radius: 999;
+    -fx-border-radius: 999;
+    -fx-border-width: 1;
+    -fx-border-color: transparent;
+    -fx-text-fill: rgba(245, 245, 245, 0.7);
+    -fx-background-color: rgba(245, 245, 245, 0.08);
+}
+.badge.local {
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-text-fill: #0dd166;
+}
+.badge.server {
+    -fx-background-color: rgba(90, 140, 255, 0.12);
+    -fx-border-color: rgba(90, 140, 255, 0.4);
+    -fx-text-fill: #8ab4ff;
+}
+/* tag de instancia del play panel: tinte verde para remote Y custom (pedido
+   usuario 2026-12-26: el tag de instancia va verde como las custom). */
+.badge.instance {
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-text-fill: #0dd166;
+}
+
+/* Presence board (usuarios conectados): card debajo del status del server.
+   Parte local: fila del perfil propio (head + nombre + instancia + estado);
+   las filas ajenas se apilan en .presence-card cuando el backend comparta la
+   presencia. Mismo lenguaje de cards que .status-server. */
+.presence-card {
+    -fx-background-color: -surface;
+    -fx-border-color: -border;
+    -fx-border-width: 1;
+    -fx-background-radius: 12;
+    -fx-border-radius: 12;
+    -fx-padding: 10 14;
+}
+/* gap contenido↔scrollbar: las filas llegan al borde del viewport y el
+   thumb pegaba a los badges (feedback 2026-12-25) → padding-right en fila. */
+.presence-row { -fx-padding: 0 10 0 0; }
+/* chip "TÚ" de la fila propia: tinte de acento (mismo que .badge.local). */
+.badge.you {
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-text-fill: #0dd166;
+}
+.presence-head { -fx-pref-width: 40; -fx-pref-height: 40; }
+.presence-name { -fx-font-size: 14px; -fx-font-weight: bold; -fx-text-fill: #f5f5f5; }
+.presence-sub { -fx-font-size: 12px; -fx-text-fill: -text-muted; }
+/* chip de estado: jugando tinte verde (mismo que .badge.local); idle queda
+   con el .badge base (muted). */
+.badge.playing {
+    -fx-background-color: rgba(13, 209, 102, 0.12);
+    -fx-border-color: rgba(13, 209, 102, 0.35);
+    -fx-text-fill: #0dd166;
+}
+/* scroll de la card: fondo transparente + scrollbar pill (lenguaje
+   console-scroll del original). */
+.presence-scroll { -fx-background-color: transparent; -fx-background: transparent; }
+.presence-scroll > .viewport { -fx-background-color: transparent; }
+.presence-scroll .scroll-bar:vertical { -fx-pref-width: 10; }
+.presence-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.28);
+    -fx-background-radius: 999;
+}
+.presence-scroll .scroll-bar:vertical .track { -fx-background-color: transparent; }

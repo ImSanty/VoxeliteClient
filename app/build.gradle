@@ -5,11 +5,131 @@ plugins {
 
 dependencies {
     implementation project(':core')
+    // T4.3: taskbar progress (ITaskbarList3 via COM/vtable, Windows-only)
+    implementation 'net.java.dev.jna:jna:5.14.0'
+    implementation 'net.java.dev.jna:jna-platform:5.14.0'
+    // T7.2 (Fase 7): smoke tests de UI (TestFX + Monocle headless); solo test,
+    // no empaquetan (sourceSets.main no los incluye)
+    testImplementation 'org.testfx:testfx-junit5:4.0.18'
+    testImplementation 'org.testfx:openjfx-monocle:21.0.2'
+    testImplementation 'org.hamcrest:hamcrest:2.2' /* FxRobot firma con Matcher */
+}
+
+// T7.2: TestFX headless — Monocle sw; los runners de CI no tienen display
+tasks.named('test') {
+    systemProperty 'testfx.robot', 'glass'
+    systemProperty 'glass.platform', 'Monocle'
+    systemProperty 'monocle.platform', 'Headless'
+    systemProperty 'prism.order', 'sw'
+    systemProperty 'java.awt.headless', 'true'
+}
+
+// M6 (PLAN-REPARACION batch 3): sourceset `e2e` — harness E2E + tools de
+// verificación (E2eSeed/E2eDump/E2eHarness). NO entra en app.jar ni en el
+// jpackage: el jar empaqueta solo sourceSets.main. AppShell lo carga por
+// reflexión cuando -Dapp.e2e está setea (ver run -PappE2e abajo).
+sourceSets {
+    e2e {
+        compileClasspath += sourceSets.main.output
+        runtimeClasspath += sourceSets.main.output
+    }
+}
+configurations.e2eImplementation.extendsFrom configurations.implementation
+// CI: `build`/`check` compilan el harness → errores de compilación se atrapan
+tasks.named('check') {
+    dependsOn tasks.named('e2eClasses')
+}
+
+// T5.1 (Fase 5): generateBaseCss — theme.json → css/base.css JavaFX.
+// JavaFX CSS no soporta var(): los tokens de theme.css del original se emiten
+// como looked-up colors en `.root` (la clase legacy que matchea el scene root;
+// OJO: `:root` NO matchea en JavaFX 21 — verificado con sonda, los tokens
+// definidos ahí nunca resuelven). base.css es artefacto de build
+// (build/generated/resources): la fuente de verdad es theme.json; NUNCA
+// editar base.css a mano. El hex de 8 dígitos (#RRGGBBAA, p.ej.
+// #2c2c2ccc) lo acepta el parser (verificado) pero la sintaxis documentada es
+// #rgb/#rrggbb/rgb()/rgba() → se convierte a rgba() para no depender de la
+// laxitud. font-family-base/transition/svg-color NO se emiten: la familia
+// JavaFX-ready viene de fx.font-family (JavaFX no entiende system-ui/
+// -apple-system/BlinkMacSystemFont), la transición vive en Java (ui.Ease,
+// T5.10) y svg-color es un filtro CSS web (iconos → ttf, T5.2).
+def generatedResourcesDir = layout.buildDirectory.dir('generated/resources')
+sourceSets.main.resources.srcDir(generatedResourcesDir)
+tasks.register('generateBaseCss') {
+    def themeJson = file('src/main/resources/css/theme.json')
+    inputs.file(themeJson)
+    outputs.dir(generatedResourcesDir)
+    doLast {
+        def tokens = new groovy.json.JsonSlurper().parse(themeJson.newReader('UTF-8'))
+        def colorTokens = ['element-color', 'dark-color', 'light-color', 'color',
+            'background', 'background-element', 'background-transparent', 'shadow',
+            'background-overlay-start', 'background-overlay-end', 'background-overlay-sheen',
+            'surface', 'surface-hover', 'border', 'text-muted']
+        def lines = [
+            '/* GENERADO — NO EDITAR.',
+            ' * Fuente de verdad: app/src/main/resources/css/theme.json (espejo de theme.css',
+            ' * del launcher original). Regenerar: gradlew :app:generateBaseCss',
+            ' * (processResources lo corre solo). JavaFX CSS no soporta var(): los tokens son',
+            ' * looked-up colors en .root (el scene root matchea esa clase legacy).',
+            ' */',
+            '',
+            '.root {'
+        ]
+        colorTokens.each { name ->
+            def value = tokens[name]
+            if (value == null) {
+                throw new GradleException("theme.json no tiene el token '${name}'")
+            }
+            lines << "    -${name}: ${toFxColor(value.toString())};"
+        }
+        def fontFamily = tokens.fx?.get('font-family')
+        if (fontFamily == null) {
+            throw new GradleException('theme.json no tiene fx.font-family')
+        }
+        lines << "    -fx-font-family: ${fontFamily};"
+        lines << '}'
+        lines << ''
+        def outFile = new File(generatedResourcesDir.get().asFile, 'css/base.css')
+        outFile.parentFile.mkdirs()
+        outFile.setText(lines.join('\n'), 'UTF-8')
+    }
+}
+// BuildInfo (2026-12-26, pedido usuario): la version real del build (gradle
+// .properties) viaja en un resource → la seccion "Acerca de esta app" la
+// muestra tambien en dev (gradlew run no setea -Dapp.version; el channel
+// sigue leyendo appVersion(), que en dev es "dev").
+tasks.register('generateBuildInfo') {
+    def infoFile = new File(generatedResourcesDir.get().asFile, 'build.properties')
+    inputs.property('version', project.version.toString())
+    outputs.file(infoFile)
+    doLast {
+        infoFile.parentFile.mkdirs()
+        infoFile.setText('version=' + project.version + '\n', 'UTF-8')
+    }
+}
+tasks.named('processResources') {
+    dependsOn 'generateBaseCss', 'generateBuildInfo'
+}
+
+// #RRGGBBAA → rgba(r, g, b, a) con alfa en 2 decimales; el resto de valores
+// ya son colores JavaFX CSS válidos (#rrggbb, rgb(), rgba()) → verbatim.
+String toFxColor(String value) {
+    def m = value =~ /^#([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})([0-9a-fA-F]{2})$/
+    if (!m.find()) {
+        return value
+    }
+    int alpha = Integer.parseInt(m.group(4), 16)
+    double a = Math.round((alpha / 255d) * 100d) / 100d
+    return "rgba(${Integer.parseInt(m.group(1), 16)}, ${Integer.parseInt(m.group(2), 16)}, ${Integer.parseInt(m.group(3), 16)}, ${a})"
 }
 
 javafx {
     version = '21.0.4'
-    modules = ['javafx.controls', 'javafx.fxml', 'javafx.graphics']
+    // T6.2: javafx.fxml fuera — los paneles viven en Java code (T4.5/T5.6),
+    // ningun import javafx.fxml ni .fxml en el repo (verificado por grep).
+    // javafx.web SI se queda: LoginPanel usa WebView/WebEngine (login
+    // embebido de Microsoft, T4.x).
+    modules = ['javafx.controls', 'javafx.graphics', 'javafx.web']
 }
 
 application {
@@ -24,7 +144,10 @@ def javaVersion = 21
 // upgrade uuid fijo — el MSI de release se actualiza in-place; no cambiar
 def upgradeUuid = '6F2B1C9A-7D34-4E8F-9A21-C5B8E0D6F43A'
 def appName = 'VoxeliteLauncher'
-def iconPath = 'app/src/main/resources/images/icon.ico'
+// ABSOLUTO vía rootDir: jpackage resuelve --icon contra el CWD del daemon
+// Gradle (trap ya ocurrido una vez — e339373 trabajó con workingDir=rootDir;
+// el daemon puede tener otro CWD y la ruta relativa no resuelve)
+def iconPath = new File(rootDir, 'app/src/main/resources/images/icon.ico').absolutePath
 def mainClass = 'dev.voxelite.launcher.LauncherApp'
 
 def javaLauncher = javaToolchains.launcherFor {
@@ -56,7 +179,8 @@ def execTool = { List args ->
     }
 }
 
-// T0.4: runtime jlink auto-contenido (JavaFX + módulos usados; sin web/swt)
+// T0.4: runtime jlink auto-contenido (JavaFX + módulos usados; javafx.web
+// desde 2026-12-07: la ventana de login embebida necesita javafx.web)
 tasks.register('jlinkRuntime') {
     dependsOn 'jar'
     def out = runtimeDir
@@ -65,13 +189,30 @@ tasks.register('jlinkRuntime') {
     doLast {
         def outDir = out.get().asFile
         outDir.deleteDir()
-        def modulePath = ([jar.archiveFile.get().asFile] +
-            configurations.runtimeClasspath.files.toList()).join(File.pathSeparator)
+        // Batch 3 #36: SOLO jars modulares (JavaFX) en el module-path.
+        // core/app/gson/jna/jna-platform son automatic modules (sin
+        // module-info): jlink 21.0.11+ los rechaza ("automatic module cannot
+        // be used with jlink") y NO hacen falta en la imagen — viajan en el
+        // --input de jpackage (classpath de la app; el unnamed module lee los
+        // módulos JavaFX del runtime image).
+        def modulePath = configurations.runtimeClasspath.files
+            .findAll { it.name.startsWith('javafx-') }
+            .collect { it.absolutePath }
+            .join(File.pathSeparator)
+        // T6.2 (audit 2026-12-19, grep de uso real): javafx.fxml y java.prefs
+        // fuera (sin uso); javafx.web se queda (LoginPanel WebView), java.desktop
+        // (Desktop.browse fallback en AppShell/Microsoft + AWT del harness e2e),
+        // jdk.management (SettingsPanel: java.lang.management para RAM info).
+        // BUG fix 2026-12-19 (prueba de instalación del usuario): jdk.crypto.ec
+        // es OBLIGATORIO — sin él el runtime jlink no tiene SunEC provider y
+        // TODO TLS falla (SSLHandshakeException handshake_failure en config
+        // remoto y en el check de update; dev no lo sufre porque usa el JDK
+        // completo). Verificado con TlsProbe: fallo antes, HTTP 200 después.
         execTool([
             javaLauncher.get().executablePath.asFile.absolutePath,
             '-m', 'jdk.jlink/jdk.tools.jlink.internal.Main',
             '--module-path', modulePath,
-            '--add-modules', 'javafx.controls,javafx.fxml,javafx.graphics,java.net.http,java.xml,java.logging',
+            '--add-modules', 'javafx.controls,javafx.graphics,javafx.web,java.net.http,java.xml,java.logging,java.desktop,jdk.management,jdk.crypto.ec',
             '--strip-debug',
             '--no-man-pages',
             '--no-header-files',
@@ -80,10 +221,38 @@ tasks.register('jlinkRuntime') {
     }
 }
 
+// jpackage marca el .exe del app-image como READ-ONLY; en Windows
+// File.delete() falla sobre read-only → deleteDir() dejaba el dir con el exe
+// huérfano y jpackage re-chocaba con "destination already exists".
+// (método, no closure: la autoreferencia recursiva de una closure `def` no
+// resuelve dentro del closure anidado de `each`.)
+void forceDelete(File f) {
+    if (!f.exists()) {
+        return
+    }
+    if (f.isDirectory()) {
+        f.listFiles()?.each { forceDelete(it) }
+    }
+    f.setReadable(true, false)
+    f.setWritable(true, false)
+    if (!f.delete()) {
+        throw new GradleException("No se pudo borrar " + f)
+    }
+}
+
 def runJpackage = { String type ->
     def outDir = jpackageOutDir.get().asFile
     def inDir = jpackageInputDir.get().asFile
     outDir.mkdirs()
+    // Batch 3 #36: jpackage NO sobreescribe destino existente → borrar el
+    // artefacto previo del mismo tipo (app-image dir / .msi / .exe) para que
+    // la tarea sea idempotente (re-runs locales y CI limpio).
+    if (type == 'app-image') {
+        forceDelete(new File(outDir, appName))
+    } else {
+        outDir.listFiles()?.findAll { it.name ==~ /${appName}-.*\.${type == 'msi' ? 'msi' : 'exe'}/ }
+            ?.each { forceDelete(it) }
+    }
     execTool([
         jpackageExe(),
         '--type', type,
@@ -93,10 +262,44 @@ def runJpackage = { String type ->
         '--main-class', mainClass,
         '--dest', outDir.absolutePath,
         '--java-options', "-Dapp.version=${project.version}".toString(),
+        // T3.2 (PLAN-OPTIMIZACION): cap de heap para acotar el footprint del
+        // app empaquetado (default = 1/4 de la RAM física, sin tope). El
+        // working set real es bajo (JavaFX + Gson + buffers + consola acotada;
+        // los downloads del launch streamean a disco), así que 512m da margen
+        // de sobra. G1 sigue devolviendo memoria no usada. Medición: V4.1/V4.4.
+        '--java-options', '-Xmx512m',
+        // T6.3: --app-version = la version Gradle → el ProductVersion del
+        // MSI/EXE sigue el bump de gradle.properties por release (equivalente
+        // al version de package.json del original). Con el upgrade-code fijo,
+        // una version mayor hace que `msiexec /i` reemplace in-place.
+        '--app-version', project.version.toString(),
+        // T6.7 (pedido usuario 2026-12-19): vendor = SantiAgüero → Company/
+        // Publisher en properties del exe y en la lista de apps de Windows
+        // (antes salía "Unknown" por no setear vendor).
+        '--vendor', 'SantiAgüero',
         '--icon', iconPath,
         ['--runtime-image', runtimeDir.get().asFile.absolutePath] +
-            (type == 'app-image' ? [] : ['--win-upgrade-uuid', upgradeUuid, '--win-per-user-install', '--win-shortcut', '--win-menu'])
+            // --win-menu-group: nombre de la carpeta del menu de inicio; sin
+            // el flag jpackage emite la carpeta "Unknown" (verificado en la
+            // Directory table del MSI: Name=Unknown bajo ProgramMenuFolder).
+            (type == 'app-image' ? [] : ['--win-upgrade-uuid', upgradeUuid, '--win-per-user-install',
+                '--win-shortcut', '--win-menu', '--win-menu-group', appName])
     ].flatten())
+    // X4 naming (decisión usuario 2026-12-07): los instaladores de release
+    // siguen la convención electron-builder del original
+    // (${productName}-${os}-${arch}) → VoxeliteLauncher-win-x64.msi/.exe.
+    // jpackage no emite nombres custom (--name es identidad de la app y no
+    // se toca) → rename post-build. El UpdateChecker filtra por
+    // endsWith('.msi') && contains('win'); el forceDelete de arriba ya
+    // matchea el nombre renombrado (${appName}-.*\.ext) → idempotente.
+    if (type == 'msi' || type == 'exe') {
+        def target = new File(outDir, "${appName}-win-x64.${type}")
+        outDir.listFiles()?.findAll { it.name ==~ /${appName}-.*\.${type}/ }?.each { f ->
+            if (f != target && !f.renameTo(target)) {
+                throw new GradleException("No se pudo renombrar ${f.name} → ${target.name}")
+            }
+        }
+    }
 }
 
 // T0.3: app-image — arranca sin Java instalado (verificación Fase 0)
@@ -146,4 +349,70 @@ tasks.register('jpackageExe') {
 
 tasks.register('jpackage') {
     dependsOn 'jpackageAppImage'
+}
+
+// T6.7 (D-7 override usuario 2026-12-19: firma a nombre de SantiAgüero).
+// Firma Authenticode los instaladores (msi/exe) y el exe del app-image con
+// signtool (Windows Kits) usando un pfx autofirmado CN=SantiAgüero. El pfx
+// y su password vienen de env (VOXELITE_SIGN_PFX / VOXELITE_SIGN_PFX_PASS);
+// el pfx vive FUERA del repo (C:/vf_tmp) y NUNCA se commitea. Sin env
+// (p.ej. CI) → no-op: el release queda sin firmar hasta un certificado real.
+tasks.register('signExe') {
+    doLast {
+        def pfx = System.getenv('VOXELITE_SIGN_PFX')
+        def pass = System.getenv('VOXELITE_SIGN_PFX_PASS')
+        if (!pfx) {
+            println 'signExe: omitido (VOXELITE_SIGN_PFX sin setear - sin certificado)'
+            return
+        }
+        def kits = new File('C:/Program Files (x86)/Windows Kits/10/bin')
+        def signtool = kits.listFiles()?.findAll { it.isDirectory() }
+            ?.collect { new File(it, 'x64/signtool.exe') }
+            ?.findAll { it.exists() }?.max { it.parentFile.name }
+        if (signtool == null) {
+            throw new GradleException('signtool no encontrado en Windows Kits')
+        }
+        def outDir = jpackageOutDir.get().asFile
+        def targets = outDir.listFiles()?.findAll { it.name ==~ /${appName}-.*\.(msi|exe)/ } ?: []
+        def appImageExe = new File(outDir, appName + '/' + appName + '.exe')
+        if (appImageExe.exists()) {
+            targets << appImageExe
+        }
+        targets.each { t ->
+            println 'signExe: firmando ' + t.name
+            // jpackage marca el exe del app-image como READ-ONLY → signtool
+            // necesita escritura para inyectar la firma.
+            t.setWritable(true, false)
+            execTool([signtool.absolutePath, 'sign', '/fd', 'SHA256', '/f', pfx, '/p', pass, t.absolutePath])
+        }
+    }
+}
+tasks.named('jpackageMsi') { finalizedBy 'signExe' }
+tasks.named('jpackageExe') { finalizedBy 'signExe' }
+tasks.named('jpackageAppImage') { finalizedBy 'signExe' }
+
+// Verificación Fase 4: seed E2E (cuenta Mojang offline + configClient gate)
+tasks.register('e2eSeed', JavaExec) {
+    // la convención `mainClass` del plugin application shadowea la propiedad
+    // de la tarea → setearla vía `it`
+    it.mainClass.set('dev.voxelite.launcher.tools.E2eSeed')
+    classpath = sourceSets.main.runtimeClasspath + sourceSets.e2e.output
+    workingDir = rootDir
+}
+
+// Verificación Fase 4: dump del .vdb tras un run E2E
+tasks.register('e2eDump', JavaExec) {
+    it.mainClass.set('dev.voxelite.launcher.tools.E2eDump')
+    classpath = sourceSets.main.runtimeClasspath + sourceSets.e2e.output
+    workingDir = rootDir
+}
+
+// `run -PappE2e=run1|run2` → -Dapp.e2e (harness E2E del AppShell, sourceset e2e)
+tasks.named('run') {
+    def e2e = project.findProperty('appE2e')
+    if (e2e != null) {
+        systemProperty 'app.e2e', e2e.toString()
+        classpath += sourceSets.e2e.output
+        dependsOn sourceSets.e2e.output
+    }
 }

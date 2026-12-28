@@ -9,7 +9,39 @@ jpackage/
 *.msi
 *.exe
 
+# Verificación .vdb (artefacts generados por tools/vdb-interop)
+tools/vdb-interop/*.vdb
+
 # IDE
 .idea/
 .vscode/
 *.iml
+# Verificación manual de Fase 3 (datos descargados por verify3)
+verify/
+# Logs de verificación manual (tests/*.log)
+tests/
+
+# Salida compilada de IDE (app/bin, core/bin)
+bin/
+
+# Logs de verificación/manual en la raíz: todo se genera en logs/ (e2e-*.log, run-manual.log, ...)
+# El patrón *.log queda como red de seguridad para cualquier log suelto fuera de logs/
+logs/
+*.log
+
+# Screenshots del orquestador E2E (tools/e2e.sh → tools/shotwin.ps1)
+e2e-shots/
+
+# Artefactos temporales de desarrollo (shots/scripts/logs de verificacion;
+# politica 2026-12-25: todo artefacto temporal vive dentro del proyecto, ignorado)
+dev-tmp/
+
+# Docs de desarrollo (locales, fuera del repo publico)
+PLAN.md
+PLAN-OPTIMIZACION.md
+PLAN-INSTANCES.md
+PLAN-UI.md
+PLAN-SETTINGS.md
+PLAN-PRESENCE.md
+CLAUDE.md
+docs/wiki.md
