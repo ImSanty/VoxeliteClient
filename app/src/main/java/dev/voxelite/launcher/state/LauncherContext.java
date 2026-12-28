@@ -120,7 +120,7 @@ public final class LauncherContext {
     }
 
     /** Seed inicial de `configClient` (misma estructura que el `launcher.js`
-     * original; los valores son los defaults del usuario, 2026-12-28: RAM 12 GB
+     * original; los valores son los defaults del usuario, 2026-12-28: RAM 8 GB
      * y 8 descargas paralelas — el original sembraba 2/4 y 5). */
     public void seedConfigClient() throws IOException {
         if (db.readData("configClient", 1).isEmpty()) {
@@ -130,8 +130,8 @@ public final class LauncherContext {
             JsonObject javaConfig = new JsonObject();
             javaConfig.add("java_path", JsonNull.INSTANCE);
             JsonObject memory = new JsonObject();
-            memory.addProperty("min", 12);
-            memory.addProperty("max", 12);
+            memory.addProperty("min", 8);
+            memory.addProperty("max", 8);
             javaConfig.add("java_memory", memory);
             seed.add("java_config", javaConfig);
             JsonObject gameConfig = new JsonObject();
