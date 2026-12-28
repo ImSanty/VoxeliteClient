@@ -21,9 +21,8 @@ import dev.voxelite.launcher.core.net.Http;
  * Actualizador del splash (T4.2). El original usa `electron-updater` con
  * `app-update.yml` (provider github, repo VoxeliteLauncher) y `app.isPackaged`
  * como guard: en dev NO se chequea (manda `update-not-available` directo).
- * Los releases de `ImSanty/VoxeliteLauncher` son artefactos NSIS del launcher
- * Electron — este launcher NO debe instalarlos. Se compara contra SU propio
- * repo (`ImSanty/islauncher`), buscando el MSI de jpackage. El check es
+ * Se compara contra SU propio repo (`ImSanty/VoxeliteLauncher`), buscando el
+ * MSI de jpackage. El check es
  * no-fatal: 404, rate limit, red caída o parse roto → `null` (= sin
  * actualización, seguir al gate de config), nunca cierra el launcher.
  * OJO: el check es anónimo — un repo PRIVADO 404ea siempre (el canal de
@@ -81,7 +80,7 @@ public final class UpdateChecker {
     }
 
     public static Info latest() {
-        String body = Http.get("https://api.github.com/repos/ImSanty/islauncher/releases/latest");
+        String body = Http.get("https://api.github.com/repos/ImSanty/VoxeliteLauncher/releases/latest");
         JsonObject release = JsonParser.parseString(body).getAsJsonObject();
         String tag = release.has("tag_name") ? release.get("tag_name").getAsString().replaceAll("^v", "") : null;
         String url = null;
