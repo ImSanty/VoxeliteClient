@@ -16,6 +16,13 @@ Procedimiento de release:
    `app.version` (`-Dapp.version` que inyecta jpackage) y, si hay versión
    mayor con asset `.msi`, descarga e instala (`msiexec /passive`).
 
+## [1.0.0] - 2026-12-28
+
+- Primera versión oficial: Java 21 + JavaFX 21, runtime autocontenido, MSI/EXE per-user.
+- UI rework solid-dark (base #292929, verde #0dd166) inspirado en Prism/Modrinth; popups de error con resumen corto y código `ERR-` indexado en el log.
+- Instancias del servidor con override de Java y args JVM (`java.args` de `instances.json`); import/export de modpacks.
+- Auto-update por releases de GitHub, Discord RPC, progreso en taskbar, estado de servidores y news RSS.
+
 ## [0.0.7-alpha] - 2026-12-20
 
 - Fix: el cache de la lista de instancias se llamaba a sí mismo
