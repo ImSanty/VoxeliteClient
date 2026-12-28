@@ -37,6 +37,7 @@ public final class Popup {
     private final Label titleLabel = new Label();
     private final Label contentLabel = new Label();
     private final Label codeLabel = new Label();
+    private final ScrollPane scroll;
     private final HBox optionsRow = new HBox();
     private final Button okButton = new Button("OK");
     private Runnable onExit;
@@ -53,6 +54,10 @@ public final class Popup {
 
         contentLabel.getStyleClass().add("popup-content");
         contentLabel.setWrapText(true);
+        /* Label con wrapText calcula prefHeight como si el texto fuera de una
+           linea → el ScrollPane medía bajo y recortaba la 2a linea; prefWidth
+           fijo hace determinista el wrap (la ventana es de ancho fijo 500). */
+        contentLabel.setPrefWidth(400);
         codeLabel.getStyleClass().add("popup-code");
         okButton.getStyleClass().add("popup-button");
         Region spacer = new Region();
@@ -63,7 +68,7 @@ public final class Popup {
 
         // .popup-content del original es overflow auto → ScrollPane con
         // scrollbar fina (popup-scroll); max-height acota contenido largo.
-        ScrollPane scroll = new ScrollPane(contentLabel);
+        scroll = new ScrollPane(contentLabel);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("popup-scroll");
         scroll.setMaxHeight(200);
@@ -106,6 +111,7 @@ public final class Popup {
     public Label codeLabel() {
         return codeLabel;
     }
+
 
     /** `openPopup(titulo, contenido, color, background, options, exit)`. */
     public void open(String title, String content, String color, boolean background,

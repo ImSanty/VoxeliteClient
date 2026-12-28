@@ -86,7 +86,11 @@ Label {
 
 /* Card: surface + radius + borde tenue; el overflow auto del original →
    ScrollPane con scrollbar fina 5px y sin flechas. */
+/* Card con alto minimo fijo (pedido del usuario 2026-12-28): ocupa el espacio
+   de la ventana aunque el texto no lo rellene; el contenido largo scrollea
+   hasta el max-height (200) del codigo. */
 .popup-scroll {
+    -fx-min-height: 140;
     -fx-background-color: -surface;
     -fx-background-radius: 10;
     -fx-border-color: rgba(245, 245, 245, 0.08);

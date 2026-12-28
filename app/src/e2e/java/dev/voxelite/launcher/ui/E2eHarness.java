@@ -273,6 +273,15 @@ public final class E2eHarness {
             shotWin("Prueba", "15-popup.png"); /* el popup es su propia ventana */
             clickFX(shell.popup().okButton());
         }
+        /* redesign 2026-12-28: variante error (dot rojo + código ERR en footer) */
+        ui(() -> shell.popupOpen("Error",
+            "NeoForge Loader 1.21.1-21.1.269 not found. Available builds: 21.1.1, 21.1.2, 21.1.3.",
+            "red", true, true, false));
+        if (waitFor(() -> ui(() -> shell.popup().showing()), 8000)) {
+            Thread.sleep(600);
+            shotWin("Error", "15b-popup-error.png");
+            clickFX(shell.popup().okButton());
+        }
 
         // Fase 1 (PLAN-UI): la lista de instancias es un view persistente en el
         // centro (no hay popup); se captura el home tal cual.
