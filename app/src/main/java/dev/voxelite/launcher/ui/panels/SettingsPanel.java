@@ -796,9 +796,11 @@ public final class SettingsPanel implements Panel {
         javaPathReset.getStyleClass().addAll("java-path-btn", "reset", "settings-btn");
         javaArgsInput = new TextField();
         javaArgsInput.getStyleClass().add("input-java-args");
+        javaArgsInput.setPromptText("-XX:+UseG1GC -Dclave=valor");
         HBox.setHgrow(javaArgsInput, Priority.ALWAYS);
         javaEnvInput = new TextField();
         javaEnvInput.getStyleClass().add("input-java-env");
+        javaEnvInput.setPromptText("KEY=VALUE separados por espacios");
         HBox.setHgrow(javaEnvInput, Priority.ALWAYS);
 
         // .ram-info-block del original: bloque con las dos líneas de RAM
