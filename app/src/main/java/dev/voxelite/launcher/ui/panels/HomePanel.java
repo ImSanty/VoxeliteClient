@@ -2558,6 +2558,18 @@ public final class HomePanel implements Panel {
                     hasPath ? serverJavaPath : null,
                     hasVersion ? serverJavaVersion : null, "jre");
             }
+            /* args del servidor (campo aditivo `java.args`, mismo shape que el
+               instance.json local): reemplazan los globales, misma semantica
+               que los args de una instancia local. */
+            String serverJavaArgs = str(java, "args");
+            if (serverJavaArgs != null && !serverJavaArgs.isBlank()) {
+                opt.jvmArgs.clear();
+                for (String a : serverJavaArgs.trim().split("\\s+")) {
+                    if (!a.isEmpty()) {
+                        opt.jvmArgs.add(a);
+                    }
+                }
+            }
         }
         return opt;
     }
