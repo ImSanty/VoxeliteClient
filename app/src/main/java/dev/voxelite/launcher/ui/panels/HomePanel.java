@@ -2546,12 +2546,17 @@ public final class HomePanel implements Panel {
             // aditivo `java: {path, version}`; el backend lo sirve tal cual, no
             // requiere tocar el server). path gana sobre version.
             JsonObject java = options.raw().getAsJsonObject("java");
+            /* str devuelve null para clave ausente o JSON null (JsonUtil:31):
+               el override es null-safe, "path": null vale (mismo shape que el
+               instance.json local). */
             String serverJavaPath = str(java, "path");
             String serverJavaVersion = str(java, "version");
-            if (!serverJavaPath.isEmpty() || !serverJavaVersion.isEmpty()) {
+            boolean hasPath = serverJavaPath != null && !serverJavaPath.isEmpty();
+            boolean hasVersion = serverJavaVersion != null && !serverJavaVersion.isEmpty();
+            if (hasPath || hasVersion) {
                 opt.java = new LaunchOptions.JavaOptions(
-                    serverJavaPath.isEmpty() ? null : serverJavaPath,
-                    serverJavaVersion.isEmpty() ? null : serverJavaVersion, "jre");
+                    hasPath ? serverJavaPath : null,
+                    hasVersion ? serverJavaVersion : null, "jre");
             }
         }
         return opt;
