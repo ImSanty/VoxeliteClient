@@ -28,7 +28,7 @@ import dev.voxelite.launcher.state.LauncherContext;
  */
 public final class Popup {
 
-    private static final int SUMMARY_MAX = 160;
+    private static final int SUMMARY_MAX = 240;
 
     private final LauncherContext ctx;
     private final DialogWindow window;
@@ -155,16 +155,17 @@ public final class Popup {
         window.close();
     }
 
-    /** Resumen del error: todo si entra, si no la primera línea truncada. */
+    /** Resumen del error: todo si entra, si no se corta en palabra con "..."
+        al final (indica que el resto sigue en el log). */
     static String summarize(String full) {
         if (full.length() <= SUMMARY_MAX) {
             return full;
         }
-        int nl = full.indexOf('\n');
-        String first = nl >= 0 ? full.substring(0, nl) : full;
-        return first.length() > SUMMARY_MAX
-            ? first.substring(0, SUMMARY_MAX - 1) + "…"
-            : first;
+        int cut = full.lastIndexOf(' ', SUMMARY_MAX);
+        if (cut < 60) {
+            cut = SUMMARY_MAX;
+        }
+        return full.substring(0, cut).trim() + "...";
     }
 
     /** Código estable por mensaje: ERR- + 8 hex de sha256. */

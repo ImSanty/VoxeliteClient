@@ -56,7 +56,8 @@ class PopupSmokeTest {
     @Test
     void summarizeTruncaYErrorCodeEstable() {
         assertEquals("todo entra", Popup.summarize("todo entra"));
-        assertEquals(160, Popup.summarize("x".repeat(200)).length(), "trunca a 159 + ellipsis");
+        assertTrue(Popup.summarize("x".repeat(300)).endsWith("..."), "corta con ... al final");
+        assertEquals(243, Popup.summarize("x".repeat(300)).length(), "240 chars + '...'");
         assertTrue(Popup.errorCode("mismo").startsWith("ERR-"));
         assertEquals(Popup.errorCode("mismo"), Popup.errorCode("mismo"), "estable por mensaje");
     }
