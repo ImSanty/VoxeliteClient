@@ -17,20 +17,20 @@ Procedimiento de release:
    `app.version` (`-Dapp.version` que inyecta jpackage) y, si hay versión
    mayor con asset `.msi`, descarga e instala (`msiexec /passive`).
 
-## [1.0.7] - 2026-12-20
+## [0.0.7-alpha] - 2026-12-20
 
 - Fix: el cache de la lista de instancias se llamaba a sí mismo
   (`StackOverflowError`) → las instancias no cargaban. Ahora el helper usa el
   fetch real de red y un fetch vacío no se cachea (un fallo transitorio ya no
   envenena la sesión).
 
-## [1.0.6] - 2026-12-20
+## [0.0.6-alpha] - 2026-12-20
 
 - Fix: el popup de instancias ya no espera la red — la lista se cachea (se
   calienta al abrir el home), así que abre instantáneo. También acelera la
   selección de instancia y el botón JUGAR.
 
-## [1.0.5] - 2026-12-20
+## [0.0.5-alpha] - 2026-12-20
 
 - Optimización de rendimiento (arranque, responsividad y memoria):
   - Splash en paralelo (update-check + config remota a la vez) y sleeps de
@@ -44,7 +44,7 @@ Procedimiento de release:
     (elimina el O(n²) de sesiones largas); throttle del progreso del launch.
   - Workers 16 → 8, cache de imágenes estáticas, cap de heap `-Xmx512m`.
 
-## [1.0.4] - 2026-12-19
+## [0.0.4-alpha] - 2026-12-19
 
 - Fix del relanzado post-update: el proceso JVM del app instalado es hijo del
   stub, así que el relanzado apuntaba al `java.exe` interno (no abría nada).
@@ -52,7 +52,7 @@ Procedimiento de release:
   fallbacks. El log de msiexec queda persistente (`%TEMP%\voxelite-update.log`)
   para diagnóstico.
 
-## [1.0.3] - 2026-12-19
+## [0.0.3-alpha] - 2026-12-19
 
 - El update automático **relanza la versión nueva** tras instalar (paridad con
   `runAfterFinish:true` del NSIS original): el script desacoplado relanza el
@@ -60,7 +60,7 @@ Procedimiento de release:
   el launcher → detecta actualización → descarga e instala → se abre la
   versión actualizada.
 
-## [1.0.2] - 2026-12-19
+## [0.0.2-alpha] - 2026-12-19
 
 - Fix del update automático: el instalador se lanza **desacoplado** (paridad
   con `quitAndInstall` del original). El flujo viejo corría `msiexec` en
@@ -70,7 +70,7 @@ Procedimiento de release:
   PID del launcher termine y recién ahí corre `msiexec /passive` + cleanup de
   temporales; el splash sale inmediatamente tras lanzarlo.
 
-## [1.0.1] - 2026-12-19
+## [0.0.1-alpha] - 2026-12-19
 
 - Fix runtime TLS: `jdk.crypto.ec` en el runtime jlink (sin él TODO TLS
   fallaba en el runtime instalado — popup de conexión y update silencioso).
@@ -82,7 +82,7 @@ Procedimiento de release:
   excepciones no capturadas, poll de news cancelable, log-file diario en
   `%APPDATA%/voxelite-launcher/logs`.
 
-## [1.0.0] - 2026-12-19
+## [0.0.0-alpha] - 2026-12-19
 
 - Primera release del port: Java 21 + JavaFX 21, jpackage MSI/EXE
   (`VoxeliteLauncher-win-x64.msi` / `.exe`, convención electron-builder del
