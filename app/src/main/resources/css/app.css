@@ -61,47 +61,73 @@ Label {
 /* ------------------------------------------------------------------ popup */
 
 /* Popups en ventana propia (2026-12-23): fuera .popup/.popup-tab (overlay +
-   card interna); la ventana es el recuadro (.dialog-window). Quedan
-   title/content/options/button del original; el uppercase va en código. */
+   card interna); la ventana es el recuadro (.dialog-window).
+   Redesign 2026-12-28: header con dot de acento + título, mensaje en card
+   -surface (texto neutro; el color del popup vive en el dot), footer con
+   código de error (izq) + OK inset-dark (der). */
+.popup-header { -fx-padding: 0 0 2 0; }
+.popup-dot {
+    -fx-min-width: 10;
+    -fx-min-height: 10;
+    -fx-max-width: 10;
+    -fx-max-height: 10;
+    -fx-background-radius: 5;
+}
 .popup-title {
-    -fx-font-size: 20px; /* 1.25rem */
+    -fx-font-size: 16px;
     -fx-font-weight: bold; /* 600 */
-    -fx-border-color: rgba(255, 255, 255, 0.3);
-    -fx-border-width: 0 0 1 0;
-    -fx-padding: 0 0 10 0; /* 0.65rem bajo el borde */
 }
 
 .popup-content {
-    -fx-font-size: 15px; /* 0.95rem */
+    -fx-font-size: 13.5px;
+    -fx-text-fill: #e8e8e8;
+    -fx-padding: 12 14;
 }
 
-/* .popup-content overflow auto → ScrollPane con scrollbar fina 6px */
+/* Card: surface + radius + borde tenue; el overflow auto del original →
+   ScrollPane con scrollbar fina 5px y sin flechas. */
 .popup-scroll {
-    -fx-background-color: transparent;
-    -fx-background: transparent;
+    -fx-background-color: -surface;
+    -fx-background-radius: 10;
+    -fx-border-color: rgba(245, 245, 245, 0.08);
+    -fx-border-radius: 10;
+    -fx-border-width: 1;
 }
 .popup-scroll > .viewport { -fx-background-color: transparent; }
-.popup-scroll .scroll-bar:vertical { -fx-pref-width: 6; }
-.popup-scroll .scroll-bar:vertical .thumb {
-    -fx-background-color: rgba(255, 255, 255, 0.25);
-    -fx-background-radius: 6;
+.popup-scroll .scroll-bar:vertical { -fx-pref-width: 5; }
+.popup-scroll .scroll-bar .increment-arrow,
+.popup-scroll .scroll-bar .decrement-arrow {
+    -fx-min-height: 0;
+    -fx-max-height: 0;
+    -fx-padding: 0;
 }
-.popup-scroll .scroll-bar:vertical .track { -fx-background-color: transparent; }
+.popup-scroll .scroll-bar:vertical .thumb {
+    -fx-background-color: rgba(255, 255, 255, 0.22);
+    -fx-background-radius: 3;
+}
+.popup-scroll .scroll-bar .track { -fx-background-color: transparent; }
 
 .popup-options {
-    -fx-padding: 12 0 0 0; /* margin-top 0.75rem */
+    -fx-padding: 14 0 0 0; /* margin-top 0.75rem */
 }
 
+.popup-code { -fx-font-size: 12px; -fx-text-fill: #9a9a9a; }
+
+/* OK inset-dark (lenguaje del import 2026-12-25): inset mas oscuro que el
+   fondo, hover lo aclara; ancho natural alineado a la derecha. */
 .popup-button {
-    -fx-background-color: #0dd166; /* aprox de linear-gradient(145deg, #2edc68, var(--element-color)) */
-    -fx-text-fill: #091204;
-    -fx-font-size: 15px; /* 0.95rem */
+    -fx-background-color: #262626;
+    -fx-text-fill: #f5f5f5;
+    -fx-border-color: rgba(245, 245, 245, 0.15);
+    -fx-border-width: 1;
+    -fx-border-radius: 10;
+    -fx-background-radius: 10;
+    -fx-font-size: 13.5px;
     -fx-font-weight: bold; /* 600 */
-    -fx-background-radius: 14;
-    -fx-padding: 14 24; /* 0.85rem 1.5rem */
+    -fx-padding: 10 26;
     -fx-cursor: hand;
 }
-.popup-button:hover { -fx-background-color: #2edc68; } /* aprox del brightness(1.03) */
+.popup-button:hover { -fx-background-color: -surface-hover; }
 
 /* ----------------------------------------------------------------- import */
 

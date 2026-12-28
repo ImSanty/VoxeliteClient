@@ -1,10 +1,15 @@
 package dev.voxelite.launcher.ui;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+
+import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 
 import dev.voxelite.launcher.state.LauncherContext;
@@ -15,38 +20,56 @@ import dev.voxelite.launcher.state.LauncherContext;
  * `exit:true` → OK cierra el app (gate de splash). 2026-12-23: vive en su
  * propia ventana (DialogWindow) — ya no hay overlay sobre el main; la ventana
  * misma es el recuadro (surface del tema, alto computado).
+ *
+ * Redesign 2026-12-28 (pedido del usuario): los popups de error NO vuelcan el
+ * error completo — resumen corto + código `ERR-xxxxxxxx` que indexa el detalle
+ * completo en el log del launcher (se escribe acá con el mismo código). El
+ * color del popup vive en el dot del header, no tiñe todo el texto.
  */
 public final class Popup {
 
+    private static final int SUMMARY_MAX = 160;
+
+    private final LauncherContext ctx;
     private final DialogWindow window;
     private final VBox tab;
+    private final Region dot = new Region();
     private final Label titleLabel = new Label();
     private final Label contentLabel = new Label();
+    private final Label codeLabel = new Label();
     private final HBox optionsRow = new HBox();
     private final Button okButton = new Button("OK");
     private Runnable onExit;
 
     private Popup(LauncherContext ctx) {
+        this.ctx = ctx;
         window = new DialogWindow(ctx);
 
+        dot.getStyleClass().add("popup-dot");
         titleLabel.getStyleClass().add("popup-title");
+        HBox header = new HBox(10, dot, titleLabel);
+        header.getStyleClass().add("popup-header");
+        header.setAlignment(Pos.CENTER_LEFT);
+
         contentLabel.getStyleClass().add("popup-content");
         contentLabel.setWrapText(true);
+        codeLabel.getStyleClass().add("popup-code");
         okButton.getStyleClass().add("popup-button");
-        okButton.setMaxWidth(Double.MAX_VALUE);
-        HBox.setHgrow(okButton, Priority.ALWAYS); /* OK a ancho completo (.popup-options del original) */
+        Region spacer = new Region();
+        HBox.setHgrow(spacer, Priority.ALWAYS);
         optionsRow.getStyleClass().add("popup-options");
-        optionsRow.getChildren().add(okButton);
+        optionsRow.setAlignment(Pos.CENTER_LEFT);
+        optionsRow.getChildren().addAll(codeLabel, spacer, okButton);
 
         // .popup-content del original es overflow auto → ScrollPane con
         // scrollbar fina (popup-scroll); max-height acota contenido largo.
         ScrollPane scroll = new ScrollPane(contentLabel);
         scroll.setFitToWidth(true);
         scroll.getStyleClass().add("popup-scroll");
-        scroll.setMaxHeight(260);
+        scroll.setMaxHeight(200);
         VBox.setVgrow(scroll, Priority.ALWAYS);
 
-        tab = new VBox(16, titleLabel, scroll, optionsRow);
+        tab = new VBox(14, header, scroll, optionsRow);
         tab.getStyleClass().add("dialog-window");
         Motion.attachAll(tab);
 
@@ -80,17 +103,33 @@ public final class Popup {
         return contentLabel;
     }
 
+    public Label codeLabel() {
+        return codeLabel;
+    }
+
     /** `openPopup(titulo, contenido, color, background, options, exit)`. */
     public void open(String title, String content, String color, boolean background,
         boolean options, boolean exit) {
-        // El original tiñe SOLO .popup-content (info.color, default #e21212);
-        // .popup-title hereda el var(--color) del body. El text-transform:
-        // uppercase del CSS original va en código (JavaFX no lo tiene).
+        // El color del popup vive en el dot del header (el texto va neutro);
+        // 'red' → error. El text-transform uppercase va en código (JavaFX no
+        // lo tiene).
         String css = "red".equals(color) ? "#e21212"
             : ("var(--color)".equals(color) ? hex(Theme.paint("color")) : "#e21212");
+        dot.setStyle("-fx-background-color: " + css + ";");
         titleLabel.setText(title == null ? "" : title.toUpperCase());
-        contentLabel.setText(htmlToText(content));
-        contentLabel.setStyle("-fx-text-fill: " + css + ";");
+        String full = htmlToText(content);
+        /* Errores: resumen corto + código ERR-xxxxxxxx; el detalle completo se
+           escribe al log con el mismo código (indexable por el usuario). */
+        String code = null;
+        if ("red".equals(color) && !full.isEmpty()) {
+            code = errorCode(full);
+            ctx.launcherLog.error("popup " + code + ": " + full);
+        }
+        contentLabel.setText("red".equals(color) ? summarize(full) : full);
+        codeLabel.setText(code == null ? ""
+            : "Código " + code + " · detalle completo en el log del launcher");
+        codeLabel.setVisible(code != null);
+        codeLabel.setManaged(code != null);
         // V1 (PLAN-REPARACION batch 0): los popups de progreso ("Iniciando
         // sesion", flow de login Microsoft) no deben bloquear la UI; el modal
         // solo cuando hay fondo u opcion OK (salida garantizada).
@@ -99,14 +138,42 @@ public final class Popup {
         optionsRow.setVisible(showOptions);
         optionsRow.setManaged(showOptions);
         onExit = exit ? () -> System.exit(0) : null;
-        window.open(tab, title == null ? "" : title, 460, blocksMouse);
+        window.open(tab, title == null ? "" : title, 500, blocksMouse);
     }
 
     public void close() {
         titleLabel.setText("");
         contentLabel.setText("");
+        codeLabel.setText("");
         onExit = null;
         window.close();
+    }
+
+    /** Resumen del error: todo si entra, si no la primera línea truncada. */
+    static String summarize(String full) {
+        if (full.length() <= SUMMARY_MAX) {
+            return full;
+        }
+        int nl = full.indexOf('\n');
+        String first = nl >= 0 ? full.substring(0, nl) : full;
+        return first.length() > SUMMARY_MAX
+            ? first.substring(0, SUMMARY_MAX - 1) + "…"
+            : first;
+    }
+
+    /** Código estable por mensaje: ERR- + 8 hex de sha256. */
+    static String errorCode(String full) {
+        try {
+            byte[] digest = MessageDigest.getInstance("SHA-256")
+                .digest(full.getBytes(StandardCharsets.UTF_8));
+            StringBuilder sb = new StringBuilder("ERR-");
+            for (int i = 0; i < 4; i++) {
+                sb.append(String.format("%02X", digest[i]));
+            }
+            return sb.toString();
+        } catch (Exception e) {
+            return "ERR-00000000";
+        }
     }
 
     /** Contenido HTML del original → texto (`<br>` → \n, tags recortados). */

@@ -15,17 +15,17 @@ import dev.voxelite.launcher.core.db.VdbDatabase;
 import dev.voxelite.launcher.state.LauncherContext;
 
 /**
- * T7.2: smoke del popup (paridad `popup.js`): open tiñe SOLO el content
- * (`red` → #e21212), title en UPPERCASE, `<br>` → \n; close oculta; OK sin
- * exit cierra. 2026-12-23: el popup vive en su propia ventana (DialogWindow) →
- * el smoke usa `showing()` y un LauncherContext con db temporal (owner null).
- * Headless (Monocle) vía TestFX.
+ * T7.2: smoke del popup: open con `red` muestra resumen + código ERR- en el
+ * footer (texto neutro, el color vive en el dot), title en UPPERCASE, `<br>` →
+ * \n; close oculta; OK sin exit cierra. 2026-12-23: el popup vive en su propia
+ * ventana (DialogWindow) → el smoke usa `showing()` y un LauncherContext con db
+ * temporal (owner null). Headless (Monocle) vía TestFX.
  */
 @ExtendWith(ApplicationExtension.class)
 class PopupSmokeTest {
 
     @Test
-    void openTintaSoloContentTitleUppercaseYCloseOculta() throws Exception {
+    void openMuestraResumenCodigoTitleUppercaseYCloseOculta() throws Exception {
         Popup popup = Popup.create(tempCtx());
         assertFalse(popup.showing(), "el popup nace oculto");
 
@@ -33,9 +33,11 @@ class PopupSmokeTest {
         waitFor(() -> popup.showing());
 
         assertEquals("ERROR", popup.titleLabel().getText(), "title en UPPERCASE (JavaFX no tiene text-transform)");
-        assertEquals("linea uno\nlinea dos", popup.contentLabel().getText());
-        assertTrue(popup.contentLabel().getStyle().contains("#e21212"),
-            "content tiñido con el color del original: " + popup.contentLabel().getStyle());
+        assertEquals("linea uno\nlinea dos", popup.contentLabel().getText(), "corto → contenido completo");
+        assertTrue(popup.codeLabel().getText().startsWith("Código ERR-"),
+            "codigo de error en el footer: " + popup.codeLabel().getText());
+        assertFalse(popup.contentLabel().getStyle().contains("#e21212"),
+            "content neutro (el color del popup vive en el dot)");
 
         fx(popup::close);
         waitFor(() -> !popup.showing());
@@ -49,6 +51,14 @@ class PopupSmokeTest {
         fx(() -> popup.okButton().fire());
         waitFor(() -> !popup.showing());
         assertFalse(popup.showing(), "OK con exit=false cierra");
+    }
+
+    @Test
+    void summarizeTruncaYErrorCodeEstable() {
+        assertEquals("todo entra", Popup.summarize("todo entra"));
+        assertEquals(160, Popup.summarize("x".repeat(200)).length(), "trunca a 159 + ellipsis");
+        assertTrue(Popup.errorCode("mismo").startsWith("ERR-"));
+        assertEquals(Popup.errorCode("mismo"), Popup.errorCode("mismo"), "estable por mensaje");
     }
 
     @Test
