@@ -32,7 +32,7 @@ public final class CoreDemo {
     public static void main(String[] args) throws Exception {
         String demoServer = System.getProperty("demo.server", args.length > 0 ? args[0] : "mc.hypixel.net");
 
-        System.out.println("=== VoxeliteLauncher core harness ===");
+        System.out.println("=== VoxeliteClient core harness ===");
 
         RemoteConfig config = new RemoteConfig();
         LauncherConfig cfg = config.getConfig();

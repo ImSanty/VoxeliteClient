@@ -143,7 +143,7 @@ tasks.named('jar') {
 def javaVersion = 21
 // upgrade uuid fijo — el MSI de release se actualiza in-place; no cambiar
 def upgradeUuid = '6F2B1C9A-7D34-4E8F-9A21-C5B8E0D6F43A'
-def appName = 'VoxeliteLauncher'
+def appName = 'VoxeliteClient'
 // ABSOLUTO vía rootDir: jpackage resuelve --icon contra el CWD del daemon
 // Gradle (trap ya ocurrido una vez — e339373 trabajó con workingDir=rootDir;
 // el daemon puede tener otro CWD y la ruta relativa no resuelve)
@@ -287,7 +287,7 @@ def runJpackage = { String type ->
     ].flatten())
     // X4 naming (decisión usuario 2026-12-07): los instaladores de release
     // siguen la convención electron-builder del original
-    // (${productName}-${os}-${arch}) → VoxeliteLauncher-win-x64.msi/.exe.
+    // (${productName}-${os}-${arch}) → VoxeliteClient-win-x64.msi/.exe.
     // jpackage no emite nombres custom (--name es identidad de la app y no
     // se toca) → rename post-build. El UpdateChecker filtra por
     // endsWith('.msi') && contains('win'); el forceDelete de arriba ya

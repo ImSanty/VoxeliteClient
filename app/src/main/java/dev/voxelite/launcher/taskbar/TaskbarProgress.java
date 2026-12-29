@@ -16,7 +16,7 @@ import javafx.stage.Stage;
  * `CoCreateInstance` y llamado por vtable (X2: slots reales — HrInit=3,
  * SetProgressValue=9, SetProgressState=10; 11/12 son RegisterTab/
  * UnregisterTab). Windows-only; cualquier fallo degrada a no-op.
- * `FindWindowW` por el título del stage ('VoxeliteLauncher').
+ * `FindWindowW` por el título del stage ('VoxeliteClient').
  */
 public final class TaskbarProgress {
 

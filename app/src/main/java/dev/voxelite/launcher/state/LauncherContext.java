@@ -40,7 +40,7 @@ public final class LauncherContext {
 
     public final VdbDatabase db;
     public final RemoteConfig remote = new RemoteConfig();
-    public final Logger launcherLog = new Logger("Voxelite Launcher", "#7289da");
+    public final Logger launcherLog = new Logger("Voxelite Client", "#7289da");
     public final Logger gameLog = new Logger("Minecraft", "#36b030");
     public final ConsoleUi consoleUi = new ConsoleUi();
 
@@ -79,7 +79,7 @@ public final class LauncherContext {
         // la consola de juego — reemplaza a la ventana de devtools (DebugWindow,
         // Ctrl+Shift+I) que se eliminó. El canal stdout/ANSI se conserva
         // (addSink) para que el terminal de desarrollo siga viendo los logs.
-        // La fuente es el nombre del Logger ("Voxelite Launcher", "Discord IPC",
+        // La fuente es el nombre del Logger ("Voxelite Client", "Discord IPC",
         // "Minecraft") y el nivel se mapea a los checkboxes de la consola.
         // logBackend (no log): el archivo del backend ya lo escribe el sink
         // de FileLog del Logger — pasar por persist duplicaría las líneas.

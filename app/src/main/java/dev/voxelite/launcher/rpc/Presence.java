@@ -10,7 +10,7 @@ import com.google.gson.JsonObject;
 /**
  * Presence semántica de `presence.js` (T4.11): contexto
  * `{playerName, instanceName, page, startTimestamp}` → `SET_ACTIVITY` con
- * `largeImageKey=voxelite_launcher`, `largeImageText=Voxelite Launcher`
+ * `largeImageKey=voxelite_launcher`, `largeImageText=Voxelite Client`
  * (formato de entrada camelCase, igual que rpc.js; DiscordIpc lo convierte
  * al formato wire del protocolo — paridad discord-rpc). setPage resetea
  * startTimestamp; setSuspended(true) clear; reconexión re-envía la última
@@ -25,7 +25,7 @@ import com.google.gson.JsonObject;
  */
 public final class Presence {
 
-    private static final String PRODUCT_NAME = "Voxelite Launcher";
+    private static final String PRODUCT_NAME = "Voxelite Client";
 
     private final DiscordIpc ipc;
     private String playerName;

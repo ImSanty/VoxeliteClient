@@ -35,7 +35,7 @@ import javafx.util.Duration;
  * El HWND se resuelve con {@code FindWindow} por el título del stage (mismo
  * patrón que {@code TaskbarProgress}). Se aplica diferido ({@code runLater}):
  * {@code AppShell.init()} corre dentro del {@code runLater} que luego cierra el
- * splash (mismo título "VoxeliteLauncher"), así que al ejecutarse el splash ya
+ * splash (mismo título "VoxeliteClient"), así que al ejecutarse el splash ya
  * está cerrado y el HWND nativo existe. El retry cubre el caso de que el HWND
  * todavía no esté realizado y descarta ventanas con el mismo título pero más
  * angostas que el mínimo del stage (splash 400 vs main min 980).
@@ -72,7 +72,7 @@ public final class TitleBarTheme {
     /**
      * Ventanas registradas: título → ancho mínimo del stage. El ancho
      * desambigua cuando dos stages comparten título (splash y main son ambos
-     * "VoxeliteLauncher"): FindWindow no debe devolver el splash (400px)
+     * "VoxeliteClient"): FindWindow no debe devolver el splash (400px)
      * cuando se busca la ventana principal (min 980). Cada ventana que pasa
      * por applyToStage entra acá y el watcher la repinta si cambia el tema.
      */

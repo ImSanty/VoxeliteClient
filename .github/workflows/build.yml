@@ -31,7 +31,7 @@ jobs:
       - name: Subir artifact app-image
         uses: actions/upload-artifact@v4
         with:
-          name: VoxeliteLauncher-win-app-image
+          name: VoxeliteClient-win-app-image
           path: app/build/jpackage/out/*
 
   # ítem 36 (PLAN-REPARACION batch 3): el MSI/EXE de release (los artefactos
@@ -68,7 +68,7 @@ jobs:
       - name: Subir artifacts MSI + EXE
         uses: actions/upload-artifact@v4
         with:
-          name: VoxeliteLauncher-win-msi-exe
+          name: VoxeliteClient-win-msi-exe
           path: |
             app/build/jpackage/out/*.msi
             app/build/jpackage/out/*.exe
@@ -147,8 +147,8 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           $args = @('release', 'create', $env:TAG,
-            'app/build/jpackage/out/VoxeliteLauncher-win-x64.msi',
-            'app/build/jpackage/out/VoxeliteLauncher-win-x64.exe',
+            'app/build/jpackage/out/VoxeliteClient-win-x64.msi',
+            'app/build/jpackage/out/VoxeliteClient-win-x64.exe',
             '--title', "release $env:TAG")
           if ($env:TAG -match 'beta' -or $env:TAG -match 'alpha') { $args += '--prerelease' }
           gh @args

@@ -1055,7 +1055,7 @@ public final class SettingsPanel implements Panel {
         StackPane tile = new StackPane(logo);
         tile.getStyleClass().add("about-tile");
 
-        Label name = new Label("Voxelite Launcher");
+        Label name = new Label("Voxelite Client");
         name.getStyleClass().add("about-name");
         Label version = new Label("v" + LauncherApp.buildVersion());
         version.getStyleClass().add("about-version");

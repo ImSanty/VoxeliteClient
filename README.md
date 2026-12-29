@@ -1,6 +1,6 @@
 <div align="center">
 
-# Voxelite Launcher
+# Voxelite Client
 
 **Launcher de Minecraft para Windows — Java 21 + JavaFX, runtime autocontenido y actualizaciones automáticas.**
 
@@ -8,7 +8,7 @@
 ![JavaFX](https://img.shields.io/badge/JavaFX-21-5382A1?style=for-the-badge)
 ![Windows](https://img.shields.io/badge/Windows-10%20%2F%2011-0078D6?style=for-the-badge&logo=windows&logoColor=white)
 ![Sin Java](https://img.shields.io/badge/no%20requiere%20Java%20instalado-0dd166?style=for-the-badge)
-![Descargas](https://img.shields.io/github/downloads/ImSanty/VoxeliteLauncher/total?style=for-the-badge&logo=github&logoColor=white)
+![Descargas](https://img.shields.io/github/downloads/ImSanty/VoxeliteClient/total?style=for-the-badge&logo=github&logoColor=white)
 
 </div>
 
@@ -16,7 +16,7 @@
 
 ## ✨ ¿Qué es?
 
-Voxelite Launcher es un launcher de escritorio para Minecraft escrito íntegramente en **Java**: gestiona cuentas, instancias y modloaders, lanza el juego con la configuración correcta de Java y se actualiza solo. Interfaz moderna en español, tema oscuro/claro según el sistema.
+Voxelite Client es un launcher de escritorio para Minecraft escrito íntegramente en **Java**: gestiona cuentas, instancias y modloaders, lanza el juego con la configuración correcta de Java y se actualiza solo. Interfaz moderna en español, tema oscuro/claro según el sistema.
 
 ## 🧠 Cómo funciona
 

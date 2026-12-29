@@ -56,7 +56,7 @@ import static dev.voxelite.launcher.ui.panels.JsonUtil.str;
 
 /**
  * Ventana principal + shell de UI (T4.1/T4.3/T4.4/T4.10/T4.12): stage
- * `VoxeliteLauncher` 1280x720 min 980x552 con barra de título nativa de
+ * `VoxeliteClient` 1280x720 min 980x552 con barra de título nativa de
  * Windows (DECORATED; minimize/maximize/close/drag/resize los gestiona el SO),
  * atajo Ctrl+W, background (foto dark única + capas de overlay; el
  * easterEgg del original se eliminó: imagen idéntica, feature nunca
@@ -125,7 +125,7 @@ public final class AppShell {
         ctx.shell = this;
         ctx.consoleWindow = new ConsoleWindow(ctx);
 
-        stage.setTitle("VoxeliteLauncher");
+        stage.setTitle("VoxeliteClient");
         // Barra de título nativa de Windows (en lugar de la custom): el SO gestiona
         // minimize/maximize/close, el drag por la barra y el resize por los bordes.
         // Se setea el ícono para que aparezca en la barra de título y la taskbar.

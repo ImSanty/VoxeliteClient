@@ -203,7 +203,7 @@ public final class E2eHarness {
             return;
         }
         Thread.sleep(1200); /* fades de splash/T5.10 terminados */
-        shotWin("VoxeliteLauncher", "12-home.png");
+        shotWin("VoxeliteClient", "12-home.png");
 
         /* Novedades (rediseño 2026-12-23): accordion en ventana propia → shot
            del dialog con la primera card expandeda y las demás colapsadas. */
@@ -286,7 +286,7 @@ public final class E2eHarness {
         // Fase 1 (PLAN-UI): la lista de instancias es un view persistente en el
         // centro (no hay popup); se captura el home tal cual.
         Thread.sleep(600);
-        shotWin("VoxeliteLauncher", "16-instance-view.png");
+        shotWin("VoxeliteClient", "16-instance-view.png");
 
         // form redesign (2026-12-22): captura del form de creacion abierto
         clickFX(shell.homePanel.newInstanceButton());
@@ -303,7 +303,7 @@ public final class E2eHarness {
         // rework v4: flyout de descargas (icono ↓ abre/cierra)
         clickFX(shell.homePanel.dlBtn());
         Thread.sleep(400);
-        shotWin("VoxeliteLauncher", "17-dlpop.png");
+        shotWin("VoxeliteClient", "17-dlpop.png");
         clickFX(shell.homePanel.dlBtn());
 
         e2eMarker("shots-done");
@@ -321,7 +321,7 @@ public final class E2eHarness {
         Thread.sleep(1200); /* fades de splash terminados */
         clickFX(shell.homePanel.dlBtn()); /* abre el flyout real */
         Thread.sleep(400);
-        shotWin("VoxeliteLauncher", "dl-idle.png");
+        shotWin("VoxeliteClient", "dl-idle.png");
 
         ui(() -> shell.homePanel.dlSimulate("download", 45, false,
             12.4 * 1024 * 1024, "Snapshot", new String[][] {
@@ -332,7 +332,7 @@ public final class E2eHarness {
                 {"assets/objects/aa/bbccdd...", "Descargando"},
             }));
         Thread.sleep(500);
-        shotWin("VoxeliteLauncher", "dl-active.png");
+        shotWin("VoxeliteClient", "dl-active.png");
 
         ui(() -> shell.homePanel.dlSimulate("preparing", 100, true, 0, "Snapshot",
             new String[][] {
@@ -340,7 +340,7 @@ public final class E2eHarness {
                 {"loader/metadata.json", "Verificado"},
             }));
         Thread.sleep(500);
-        shotWin("VoxeliteLauncher", "dl-playing.png");
+        shotWin("VoxeliteClient", "dl-playing.png");
 
         e2eMarker("dlshot-done");
     }
@@ -364,9 +364,9 @@ public final class E2eHarness {
         }
         clickFX(tiles.get(1)); /* segunda tile: instancia con server online */
         Thread.sleep(5000); /* el primer poll resuelve antes del shot A */
-        shotWin("VoxeliteLauncher", "st-a.png");
+        shotWin("VoxeliteClient", "st-a.png");
         Thread.sleep(6000); /* dos ciclos más entre A y B */
-        shotWin("VoxeliteLauncher", "st-b.png");
+        shotWin("VoxeliteClient", "st-b.png");
         e2eMarker("statusshot-done");
     }
 
@@ -388,18 +388,18 @@ public final class E2eHarness {
         }
         clickFX(tiles.get(0)); /* Modpack: server offline → rojo resuelto */
         Thread.sleep(5000);
-        shotWin("VoxeliteLauncher", "sw-0.png"); /* baseline rojo */
+        shotWin("VoxeliteClient", "sw-0.png"); /* baseline rojo */
         clickFX(tiles.get(1)); /* Vanilla: server online */
         Thread.sleep(120);
-        shotWin("VoxeliteLauncher", "sw-1.png"); /* fase neutra forzada */
+        shotWin("VoxeliteClient", "sw-1.png"); /* fase neutra forzada */
         Thread.sleep(330);
-        shotWin("VoxeliteLauncher", "sw-2.png");
+        shotWin("VoxeliteClient", "sw-2.png");
         Thread.sleep(1100);
-        shotWin("VoxeliteLauncher", "sw-3.png");
+        shotWin("VoxeliteClient", "sw-3.png");
         Thread.sleep(2500);
-        shotWin("VoxeliteLauncher", "sw-4.png");
+        shotWin("VoxeliteClient", "sw-4.png");
         Thread.sleep(4000);
-        shotWin("VoxeliteLauncher", "sw-5.png");
+        shotWin("VoxeliteClient", "sw-5.png");
         e2eMarker("switchshot-done");
     }
 
@@ -476,7 +476,7 @@ public final class E2eHarness {
         }
         e2eMarker("game-running");
         Thread.sleep(10000); /* margen de boot: neoforge imprime banner/mods */
-        shotWin("VoxeliteLauncher", "jv-running-launcher.png");
+        shotWin("VoxeliteClient", "jv-running-launcher.png");
         shotWin("Minecraft", "jv-running-mc.png");
         shell.homePanel.stopGame();
         if (waitFor(() -> ctx.consoleUi.entries().stream()
@@ -589,7 +589,7 @@ public final class E2eHarness {
             {"Copiar a instancia", "Copiando 40%"},
         }));
         Thread.sleep(400);
-        shotWin("VoxeliteLauncher", "dl-import-active.png");
+        shotWin("VoxeliteClient", "dl-import-active.png");
         ui(() -> shell.homePanel.dlSimulateImport(false, 100, "Descargando", "NeoForge 1.21.1", new String[][] {
             {"Origen: Carpeta", "Listo"},
             {"Version y loader", "Listo"},
@@ -599,7 +599,7 @@ public final class E2eHarness {
             {"Duración total", "50.6 s"},
         }));
         Thread.sleep(400);
-        shotWin("VoxeliteLauncher", "dl-import-done.png");
+        shotWin("VoxeliteClient", "dl-import-done.png");
         e2eMarker("importlogshot-done");
     }
 
@@ -839,7 +839,7 @@ public final class E2eHarness {
             return;
         }
         e2eMarker("home-visible");
-        shotWin("VoxeliteLauncher", "01-home.png");
+        shotWin("VoxeliteClient", "01-home.png");
 
         int news = 0;
         if (waitFor(() -> ui(() -> homePanel.newsList().getChildren().size()) > 0, 20000)) {
@@ -870,7 +870,7 @@ public final class E2eHarness {
         clickFX(settingsPanel.consoleWindowBtn());
         if (waitFor(() -> ui(() -> ctx.consoleWindow.isOpen()), 8000)) {
             e2eMarker("console-open");
-            shotWin("VoxeliteLauncher", "05-console.png");
+            shotWin("VoxeliteClient", "05-console.png");
         } else {
             e2eMarker("FAIL console-open");
             return;
@@ -981,7 +981,7 @@ public final class E2eHarness {
             shotWin("Configuración", "11-play.png");
             return;
         }
-        shotWin("VoxeliteLauncher", "11-play.png");
+        shotWin("VoxeliteClient", "11-play.png");
         if (waitFor(() -> "running".equals(ctx.consoleUi.phase()), 180000)) {
             e2eMarker("game-running");
             e2eMarker("close-game-window");

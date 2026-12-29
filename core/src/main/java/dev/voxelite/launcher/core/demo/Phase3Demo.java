@@ -274,7 +274,7 @@ public final class Phase3Demo {
 
     private static void compareTree(String path) throws Exception {
         Path root = Path.of(path);
-        Path original = Path.of("C:/Cosas/Dev/VoxeliteLauncher/data/.voxelitelauncher");
+        Path original = Path.of("C:/Cosas/Dev/VoxeliteClient/data/.voxelitelauncher");
         List<String> ours = dirs(root);
         List<String> theirs = dirs(original);
         System.out.println("GENERADO (" + root + "): " + ours);

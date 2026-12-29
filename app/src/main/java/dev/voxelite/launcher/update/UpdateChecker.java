@@ -21,14 +21,14 @@ import dev.voxelite.launcher.core.net.Http;
  * Actualizador del splash (T4.2). El original usa `electron-updater` con
  * `app-update.yml` (provider github, repo VoxeliteLauncher) y `app.isPackaged`
  * como guard: en dev NO se chequea (manda `update-not-available` directo).
- * Se compara contra SU propio repo (`ImSanty/VoxeliteLauncher`), buscando el
+ * Se compara contra SU propio repo (`ImSanty/VoxeliteClient`), buscando el
  * MSI de jpackage. El check es
  * no-fatal: 404, rate limit, red caída o parse roto → `null` (= sin
  * actualización, seguir al gate de config), nunca cierra el launcher.
  * OJO: el check es anónimo — un repo PRIVADO 404ea siempre (el canal de
  * update exige el repo público). Asset (X4, decisión usuario 2026-12-07):
  * `endsWith(".msi") && contains("win")`, con los instaladores renombrados a
- * la convención electron-builder del original: `VoxeliteLauncher-win-x64.msi`
+ * la convención electron-builder del original: `VoxeliteClient-win-x64.msi`
  * (rename post-build en runJpackage, app/build.gradle — jpackage no emite
  * nombres custom). El 'win32' anterior NO tenía paridad: el original nunca
  * filtró assets en Windows (su update es electron-updater;
@@ -80,7 +80,7 @@ public final class UpdateChecker {
     }
 
     public static Info latest() {
-        String body = Http.get("https://api.github.com/repos/ImSanty/VoxeliteLauncher/releases/latest");
+        String body = Http.get("https://api.github.com/repos/ImSanty/VoxeliteClient/releases/latest");
         JsonObject release = JsonParser.parseString(body).getAsJsonObject();
         String tag = release.has("tag_name") ? release.get("tag_name").getAsString().replaceAll("^v", "") : null;
         String url = null;
@@ -92,7 +92,7 @@ public final class UpdateChecker {
                 JsonObject asset = element.getAsJsonObject();
                 String name = asset.has("name") ? asset.get("name").getAsString().toLowerCase() : "";
                 // X4 (decisión usuario 2026-12-07): assets de release
-                // `VoxeliteLauncher-win-x64.msi` (rename en runJpackage;
+                // `VoxeliteClient-win-x64.msi` (rename en runJpackage;
                 // convención electron-builder del original). El 'win32'
                 // anterior no tenía paridad: el original nunca filtró assets
                 // en Windows (electron-updater; getLatestReleaseForOS solo
@@ -160,7 +160,7 @@ public final class UpdateChecker {
         // `runAfterFinish:true` del NSIS original — resuelve la desviación de
         // T6.3). FIX 2026-12-19 (prueba del usuario: el relanzado NO ocurrió):
         // en el app-image instalado el proceso JVM es HIJO del stub — el exe
-        // VoxeliteLauncher.exe spawnea runtime\bin\java.exe como child, así
+        // VoxeliteClient.exe spawnea runtime\bin\java.exe como child, así
         // que command() del proceso actual es el java.exe INTERNO y relanzarlo
         // sin args no abre nada. El exe correcto es el del proceso PADRE (el
         // stub); fallback: derivar el stub del path de java.exe (runtime\bin →
@@ -185,16 +185,16 @@ public final class UpdateChecker {
     public static String launcherExe() {
         java.util.Optional<String> parentCmd = ProcessHandle.current().parent()
             .flatMap(h -> h.info().command());
-        if (parentCmd.isPresent() && parentCmd.get().endsWith("VoxeliteLauncher.exe")) {
+        if (parentCmd.isPresent() && parentCmd.get().endsWith("VoxeliteClient.exe")) {
             return parentCmd.get();
         }
         java.util.Optional<String> cmd = ProcessHandle.current().info().command();
         if (cmd.isPresent()) {
             Path p = Path.of(cmd.get());
             if (p.getParent() != null && p.getParent().getParent() != null) {
-                return p.getParent().getParent().resolve("VoxeliteLauncher.exe").toString();
+                return p.getParent().getParent().resolve("VoxeliteClient.exe").toString();
             }
         }
-        return System.getenv("LOCALAPPDATA") + "\\VoxeliteLauncher\\VoxeliteLauncher.exe";
+        return System.getenv("LOCALAPPDATA") + "\\VoxeliteClient\\VoxeliteClient.exe";
     }
 }

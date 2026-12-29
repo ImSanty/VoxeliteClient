@@ -38,7 +38,7 @@ class VdbCryptoTest {
      */
     @Test
     void leeVdbDelLauncherElectron() throws Exception {
-        String dir = System.getProperty("voxelite.vdb.dir", "C:/Cosas/Dev/VoxeliteLauncher/data/Launcher");
+        String dir = System.getProperty("voxelite.vdb.dir", "C:/Cosas/Dev/VoxeliteClient/data/Launcher");
         Path file = Path.of(dir, "configClient.vdb");
         Assumptions.assumeTrue(Files.exists(file), "no hay .vdb real del launcher Electron en " + dir);
         String plain = VdbCrypto.decrypt(Files.readString(file));

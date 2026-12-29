@@ -46,7 +46,7 @@ public final class SplashWindow {
 
     public void start() {
         stage.initStyle(StageStyle.UNDECORATED);
-        stage.setTitle("VoxeliteLauncher");
+        stage.setTitle("VoxeliteClient");
         /* Icono de la app en la taskbar durante el arranque/update-check
            (2026-12-26: undecorated → no pasa por applyToStage). */
         TitleBarTheme.applyIcon(stage);
@@ -57,7 +57,7 @@ public final class SplashWindow {
         icon.setFitWidth(128);
         icon.setPreserveRatio(true);
 
-        Label message = new Label("Voxelite Launcher");
+        Label message = new Label("Voxelite Client");
         message.getStyleClass().add("splash-message");
         Label author = new Label("@SantiAgüero :)");
         author.getStyleClass().add("splash-author");
