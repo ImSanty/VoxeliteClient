@@ -16,6 +16,16 @@ Procedimiento de release:
    `app.version` (`-Dapp.version` que inyecta jpackage) y, si hay versión
    mayor con asset `.msi`, descarga e instala (`msiexec /passive`).
 
+## [1.0.1] - 2026-12-29
+
+- Rename a **VoxeliteClient**: repo `ImSanty/VoxeliteClient`, instaladores
+  `VoxeliteClient-win-x64.msi/.exe`, instalación en `%LOCALAPPDATA%\VoxeliteClient`.
+- Datos propios (ya no compartidos con el launcher Electron): `%APPDATA%\voxelite-client`
+  (userData: `.vdb`, logs, cookies) y `%APPDATA%\.voxeliteclient` (datos de juego);
+  el directorio de datos se reporta a la API vía presence (`dataDir`).
+- Instancias del servidor en vivo: poll cada 15 s + fetch forzado al cambiar de
+  cuenta — whitelist/instancias nuevas se ven sin reiniciar el launcher.
+
 ## [1.0.0] - 2026-12-28
 
 - Primera versión oficial: Java 21 + JavaFX 21, runtime autocontenido, MSI/EXE per-user.
