@@ -73,6 +73,40 @@ jobs:
             app/build/jpackage/out/*.msi
             app/build/jpackage/out/*.exe
 
+  # Migración Electron→Java (2026-12-29): el job `release` exigía tag manual.
+  # Paridad del workflow Electron (push a master → release automático desde
+  # package.json): push a main con version nueva en gradle.properties → crea y
+  # pushea el tag v{version} → el job `release` corre solo (build + MSI/EXE +
+  # GitHub Release). Tag ya existente (version sin bump) → no-op. El push del
+  # tag usa GITHUB_TOKEN (permissions contents: write) y dispara el evento
+  # tags: ['v*'] de más abajo.
+  auto-tag:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # el job compara contra los tags existentes
+      - name: Crear tag v{version} si no existe
+        run: |
+          version="$(grep -E '^version[[:space:]]*=' gradle.properties | head -1 | cut -d= -f2 | tr -d '[:space:]')"
+          if [ -z "$version" ]; then
+            echo "::error::version vacia en gradle.properties"
+            exit 1
+          fi
+          tag="v$version"
+          if git rev-parse -q --verify "refs/tags/$tag" >/dev/null 2>&1; then
+            echo "Tag $tag ya existe — nada que hacer"
+          else
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git tag "$tag"
+            git push origin "$tag"
+            echo "Tag $tag pusheado → job release disparado"
+          fi
+
   # T6.8: CI de release — tag v* → build + tests + jpackage MSI/EXE (WiX) +
   # GitHub Release con los assets renombrados (convención X4). Tags con
   # beta/alpha se publican como prerelease (como el original, que creaba el
