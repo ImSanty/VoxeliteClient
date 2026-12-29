@@ -865,6 +865,9 @@ public final class HomePanel implements Panel {
         news();
         newsPoll = ctx.scheduleFixed(this::news, 60000);
         instancesSelect();
+        // Config de instancias live: whitelist/instancias del servidor se
+        // refrescan solas (antes solo se cargaban al abrir el home).
+        instancesPoll = ctx.scheduleFixed(this::refreshInstances, 60000);
 
         playerHead.setOnMouseClicked(e -> shell.focusAccountSettingsTab());
         // playButton (rail launch) ya quedó cableado a startGame() en build().
@@ -919,9 +922,18 @@ public final class HomePanel implements Panel {
     /** T7.4: el poll de news queda cancelable (se cancela al cerrar la ventana main). */
     private java.util.concurrent.ScheduledFuture<?> newsPoll;
 
+    /** 2026-12-29: config de instancias del servidor en vivo (whitelist/instancias
+     *  nuevas sin reiniciar) — mismo ritmo y cancelación que news. */
+    private java.util.concurrent.ScheduledFuture<?> instancesPoll;
+    private volatile String lastInstancesSig;
+    private volatile boolean instancesLoading;
+
     public void cancelNewsPoll() {
         if (newsPoll != null) {
             newsPoll.cancel(false);
+        }
+        if (instancesPoll != null) {
+            instancesPoll.cancel(false);
         }
     }
 
@@ -1160,9 +1172,44 @@ public final class HomePanel implements Panel {
             cached = ctx.remote.getInstanceList();
             if (!cached.isEmpty()) {
                 cachedInstances = cached;
+                lastInstancesSig = gson().toJson(cached);
             }
         }
         return ctx.instanceStore().unified(cached);
+    }
+
+    /**
+     * 2026-12-29: la lista del servidor se cacheaba al abrir el home (T2.4) →
+     * una whitelist nueva (o una instancia nueva) no aparecía hasta reiniciar el
+     * launcher. Poll cada 60 s (ritmo de news): si la firma cambia, la cache se
+     * actualiza e `instancesSelect()` re-renderiza y re-evalúa la whitelist. Un
+     * fetch vacío NO pisa la cache (regla T2.4) y sin cambio de firma no hay
+     * rebuild.
+     */
+    private void refreshInstances() {
+        if (instancesLoading) {
+            return;
+        }
+        instancesLoading = true;
+        ctx.exec(() -> {
+            try {
+                List<InstanceEntry> fresh = ctx.remote.getInstanceList();
+                if (fresh.isEmpty()) {
+                    return; // fetch fallido: la cache sigue viva
+                }
+                String sig = gson().toJson(fresh);
+                if (sig.equals(lastInstancesSig)) {
+                    return; // lista igual: sin rebuild
+                }
+                lastInstancesSig = sig;
+                cachedInstances = fresh;
+                ctx.runLater(this::instancesSelect);
+            } catch (Exception e) {
+                ctx.launcherLog.error("refreshInstances: " + e.getMessage());
+            } finally {
+                instancesLoading = false;
+            }
+        });
     }
 
     private void instancesSelect() {
