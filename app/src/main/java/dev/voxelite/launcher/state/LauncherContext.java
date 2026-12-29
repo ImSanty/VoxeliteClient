@@ -38,6 +38,10 @@ public final class LauncherContext {
 
     private static final Gson GSON = new Gson();
 
+    /** Carpeta de datos del juego en %APPDATA% (propia del launcher; el userData
+     *  cifrado vive en {@code VdbDatabase.defaultUserData()} = voxelite-client). */
+    public static final String DATA_DIR = "voxeliteclient";
+
     public final VdbDatabase db;
     public final RemoteConfig remote = new RemoteConfig();
     public final Logger launcherLog = new Logger("Voxelite Client", "#7289da");
@@ -90,6 +94,8 @@ public final class LauncherContext {
         // contra el backend). Los timers NO arrancan acá — los arranca
         // LauncherApp.start() (una vez por JVM).
         presenceBoard = new PresenceClient(RemoteConfig.DEFAULT_BASE, launcherLog::warn);
+        // El cliente le informa a la API dónde guarda sus datos (push de presencia).
+        presenceBoard.setDataDir(gamePath());
     }
 
     /** Logger.Level → nivel de la consola de juego (checkboxes de ConsoleWindow). */
@@ -150,12 +156,14 @@ public final class LauncherContext {
         }
     }
 
-    /** `%APPDATA%/.<dataDirectory>` como `startGame()` (`.` inicial en Windows). */
+    /**
+     * Directorio de datos del juego: `%APPDATA%/.voxeliteclient`. El nombre lo
+     * decide el cliente (rename 2026-12-29: carpetas propias, ya no compartidas
+     * con el launcher Electron) — el `dataDirectory` del config remoto dejó de
+     * imponerse; la API se entera del directorio vía el push de presencia.
+     */
     public String gamePath() {
-        String dir = config != null && config.dataDirectory() != null
-            ? config.dataDirectory()
-            : "voxelitelauncher";
-        return System.getenv("APPDATA") + "/." + dir;
+        return System.getenv("APPDATA") + "/." + DATA_DIR;
     }
 
     public String runtimePath() {

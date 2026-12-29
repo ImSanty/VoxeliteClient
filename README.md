@@ -24,7 +24,7 @@ Voxelite Client es un launcher de escritorio para Minecraft escrito íntegrament
 - **Tres ventanas** — splash (arranque + chequeo de update), principal (home, login, settings) y consola (log en vivo del launcher y del juego).
 - **Pipeline de lanzamiento** — descargas paralelas con reglas, assets y libs; Java por instancia que se autoinstala si falta; instaladores de Forge, NeoForge, Fabric, LegacyFabric y Quilt.
 - **Instancias y modpacks** — instancias locales y del servidor (config remota `instances.json`), import/export de packs y argumentos JVM por instancia o servidor.
-- **Datos cifrados** — cuentas en `.vdb` (AES-256-CBC) bajo `%APPDATA%\voxelite-launcher`; config, novedades y estado de servidores desde `api.imsanty.com`.
+- **Datos cifrados** — cuentas en `.vdb` (AES-256-CBC) bajo `%APPDATA%\voxelite-client`; config, novedades y estado de servidores desde `api.imsanty.com`.
 - **Auto-update** — compara las releases de GitHub, descarga el MSI nuevo, lo instala en segundo plano y relanza la versión nueva.
 - **Extras** — Discord RPC, progreso en la taskbar, estado de servidores (SLP + API externa), feed RSS y modo mantenimiento remoto.
 

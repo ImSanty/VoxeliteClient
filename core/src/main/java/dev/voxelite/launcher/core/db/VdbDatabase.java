@@ -15,7 +15,7 @@ import com.google.gson.JsonParser;
 
 /**
  * Base de datos .vdb (T1.3): tablas como array `{id, json_data}` encriptado,
- * ruta `%APPDATA%/voxelite-launcher/database` (userData de Electron), CRUD
+ * ruta `%APPDATA%/voxelite-client/database`, CRUD
  * idéntico al original (createData con id secuencial, readData, readAllData,
  * updateData, deleteData).
  *
@@ -28,9 +28,9 @@ import com.google.gson.JsonParser;
  */
 public class VdbDatabase {
 
-    /** userData de Electron: %APPDATA%/<package.json name> = voxelite-launcher. */
+    /** userData propio del launcher: %APPDATA%/voxelite-client (rename: ya no comparte con el Electron). */
     public static Path defaultUserData() {
-        return Path.of(System.getenv("APPDATA"), "voxelite-launcher");
+        return Path.of(System.getenv("APPDATA"), "voxelite-client");
     }
 
     private final Path baseDir;
@@ -47,7 +47,7 @@ public class VdbDatabase {
         this.baseDir = baseDir;
     }
 
-    /** Variante con la ruta real del launcher original. */
+    /** Variante con la ruta real del launcher. */
     public static VdbDatabase forUserData() {
         return new VdbDatabase(defaultUserData().resolve("database"));
     }

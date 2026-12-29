@@ -30,7 +30,7 @@ import java.util.Map;
  *
  * Formato: una cookie por línea, `domain|path|expiry|secure|name|value`, con
  * `value` en base64 (los valores de cookie traen `;`, `|` y espacios). Archivo
- * propio del launcher en `%APPDATA%\voxelite-launcher` (no toca los esquemas
+ * propio del launcher en `%APPDATA%\voxelite-client` (no toca los esquemas
  * compartidos: `.vdb`, config remoto, instances.json).
  *
  * `extends` y no `implements`: en el toolchain del repo (Temurin 21.0.11+10,

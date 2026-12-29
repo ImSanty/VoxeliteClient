@@ -226,7 +226,7 @@ public final class E2eHarness {
         /* Diagnóstico MS (2026-12-23): el usuario reportó que el popup de
            "paciente" reemplazaba al webview → probe: fire Microsoft y leer el
            log para saber si el load del WebView cae al fallback. */
-        Path log = Path.of(System.getenv("APPDATA"), "voxelite-launcher", "logs",
+        Path log = Path.of(System.getenv("APPDATA"), "voxelite-client", "logs",
             "launcher-" + java.time.LocalDate.now() + ".log");
         long before = Files.exists(log) ? Files.size(log) : 0;
         ui(() -> shell.loginPanel.microsoftButton().fire());

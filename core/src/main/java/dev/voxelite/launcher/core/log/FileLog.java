@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * T7.6 (Fase 7): log-file en `%APPDATA%/voxelite-launcher/logs` (mejora
+ * T7.6 (Fase 7): log-file en `%APPDATA%/voxelite-client/logs` (mejora
  * respecto al original, que no persistía logs). Un archivo por día por
  * CATEGORÍA (`<category>-YYYY-MM-DD.log`), writer buffered compartido (el
  * stdout del juego emite ráfagas) y append con flush por línea (visible en
@@ -57,7 +57,7 @@ public final class FileLog {
         String line = LocalDateTime.now().format(STAMP) + " [" + level + "] [" + name + "]: "
             + message + System.lineSeparator();
         try {
-            Path dir = Path.of(System.getenv("APPDATA"), "voxelite-launcher", "logs");
+            Path dir = Path.of(System.getenv("APPDATA"), "voxelite-client", "logs");
             Files.createDirectories(dir);
             Path file = dir.resolve(category + "-" + LocalDate.now() + ".log");
             synchronized (LOCK) {

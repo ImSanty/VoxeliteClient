@@ -24,6 +24,10 @@ import dev.voxelite.launcher.core.net.Http;
  * el flujo de launch. Sin JavaFX — el callback de players se ejecuta en el
  * thread del cliente; la UI lo envuelve con runLater.
  *
+ * El payload incluye {@code dataDir} (dónde guarda datos el cliente, vía
+ * {@link #setDataDir}): la API lo registra — el directorio lo decide el
+ * cliente, no el config remoto.
+ *
  * {@code submit}/{@code clear} son síncronos: el caller debe estar en un
  * thread de fondo (HomePanel los llama desde ctx.exec).
  */
@@ -50,6 +54,9 @@ public final class PresenceClient {
        viva la entrada propia con estado playing para los demás clientes). */
     private volatile boolean paused;
 
+    /** Directorio de datos del cliente (se reporta en cada push; lo fija LauncherContext). */
+    private String dataDir;
+
     /** Último payload pusheado con éxito (uuid para heartbeat/DELETE). */
     private JsonObject lastPayload;
     private String lastEtag;
@@ -74,6 +81,11 @@ public final class PresenceClient {
 
     public void setPlayersConsumer(Consumer<List<PresenceEntry>> consumer) {
         playersConsumer = consumer;
+    }
+
+    /** Directorio de datos del cliente (lo manda a la API en cada push). */
+    public void setDataDir(String dataDir) {
+        this.dataDir = dataDir;
     }
 
     /** Arranca heartbeat + poll + shutdown hook (idempotente). Una vez al abrir el app. */
@@ -108,6 +120,9 @@ public final class PresenceClient {
         }
         if (headBase64 != null && !headBase64.isBlank()) {
             payload.addProperty("head", headBase64);
+        }
+        if (dataDir != null && !dataDir.isBlank()) {
+            payload.addProperty("dataDir", dataDir);
         }
         JsonObject previous = lastPayload;
         lastPayload = payload;

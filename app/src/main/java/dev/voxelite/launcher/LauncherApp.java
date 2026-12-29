@@ -62,7 +62,7 @@ public class LauncherApp extends Application {
         // perezosa para paths que no pasan por start (harness e2e).
         Fonts.load();
 
-        // T7.6: log-file en %APPDATA%/voxelite-launcher/logs (mejora vs original)
+        // T7.6: log-file en %APPDATA%/voxelite-client/logs (mejora vs original)
         FileLog.enable();
 
         LauncherContext ctx = new LauncherContext();
