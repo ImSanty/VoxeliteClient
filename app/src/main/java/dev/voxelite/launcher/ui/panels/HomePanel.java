@@ -811,8 +811,13 @@ public final class HomePanel implements Panel {
         shell.registerHomeStatusElements(serverStatusName, serverStatusText,
             statusPlayerContainer, playerCount, serverStatusIcon);
         shell.registerPlayerHead(playerHeadImage, playerHeadName);
-        // el presence board se re-renderiza al cambiar la cuenta activa
-        shell.setPresenceBoardRefresh(this::refreshPresenceAccount);
+        // el presence board se re-renderiza al cambiar la cuenta activa; el
+        // cambio fuerza tambien un fetch nuevo de instances.json (la whitelist
+        // se re-evalua con la cuenta nueva aunque la lista no haya cambiado).
+        shell.setPresenceBoardRefresh(account -> {
+            refreshPresenceAccount(account);
+            forceInstancesRefresh();
+        });
         // PLAN-PRESENCE F3: la lista remota llega del poll (thread del cliente);
         // los heads se decodifican acá (fuera del hilo FX) y se cachean por uuid
         // (se re-decodifican solo si el base64 cambió).
@@ -866,8 +871,8 @@ public final class HomePanel implements Panel {
         newsPoll = ctx.scheduleFixed(this::news, 60000);
         instancesSelect();
         // Config de instancias live: whitelist/instancias del servidor se
-        // refrescan solas (antes solo se cargaban al abrir el home).
-        instancesPoll = ctx.scheduleFixed(this::refreshInstances, 60000);
+        // refrescan cada 15 s (antes solo se cargaban al abrir el home).
+        instancesPoll = ctx.scheduleFixed(this::refreshInstances, 15000);
 
         playerHead.setOnMouseClicked(e -> shell.focusAccountSettingsTab());
         // playButton (rail launch) ya quedó cableado a startGame() en build().
@@ -1181,10 +1186,10 @@ public final class HomePanel implements Panel {
     /**
      * 2026-12-29: la lista del servidor se cacheaba al abrir el home (T2.4) →
      * una whitelist nueva (o una instancia nueva) no aparecía hasta reiniciar el
-     * launcher. Poll cada 60 s (ritmo de news): si la firma cambia, la cache se
-     * actualiza e `instancesSelect()` re-renderiza y re-evalúa la whitelist. Un
-     * fetch vacío NO pisa la cache (regla T2.4) y sin cambio de firma no hay
-     * rebuild.
+     * launcher. Poll cada 15 s: si la firma cambia, la cache se actualiza e
+     * `instancesSelect()` re-renderiza y re-evalúa la whitelist. Un fetch vacío
+     * NO pisa la cache (regla T2.4) y sin cambio de firma no hay rebuild. El
+     * cambio de cuenta usa {@link #forceInstancesRefresh()} (sin firma).
      */
     private void refreshInstances() {
         if (instancesLoading) {
@@ -1208,6 +1213,28 @@ public final class HomePanel implements Panel {
                 ctx.launcherLog.error("refreshInstances: " + e.getMessage());
             } finally {
                 instancesLoading = false;
+            }
+        });
+    }
+
+    /**
+     * Fetch FORZADO de instances.json al cambiar la cuenta activa (login/select/
+     * offline — hook de AppShell): la whitelist se re-evalúa con la cuenta
+     * nueva aunque la lista del servidor no haya cambiado (el filtro depende de
+     * la cuenta), por eso no compara firma: siempre re-renderiza. Un fetch
+     * vacío no pisa la cache pero re-renderiza igual (estado offline).
+     */
+    public void forceInstancesRefresh() {
+        ctx.exec(() -> {
+            try {
+                List<InstanceEntry> fresh = ctx.remote.getInstanceList();
+                if (!fresh.isEmpty()) {
+                    lastInstancesSig = gson().toJson(fresh);
+                    cachedInstances = fresh;
+                }
+                ctx.runLater(this::instancesSelect);
+            } catch (Exception e) {
+                ctx.launcherLog.error("forceInstancesRefresh: " + e.getMessage());
             }
         });
     }
