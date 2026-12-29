@@ -9,8 +9,8 @@ jpackage/
 *.msi
 *.exe
 
-# Verificación .vdb (artefacts generados por tools/vdb-interop)
-tools/vdb-interop/*.vdb
+# Scripts locales de verificacion (e2e.sh, shotwin.ps1, clickwin.ps1, vdb-interop)
+tools/
 
 # IDE
 .idea/
